@@ -255,6 +255,18 @@ function actionCell(actions){
   return wrap;
 }
 function cellMain(a,b){const w=E('div','cell-main');w.append(E('b','',a||'—'));if(b)w.append(E('small','',b));return w}
+function confirmDialog({title,body='',label='Confirm',danger=false}){
+  const dlg=$('#confirmDlg'),ok=$('#confirmOk'),cancel=$('#confirmCancel');
+  $('#confirmTitle').textContent=title;$('#confirmBody').textContent=body;
+  ok.textContent=label;ok.classList.toggle('danger',danger);
+  return new Promise(res=>{
+    const onClose=()=>{dlg.removeEventListener('close',onClose);dlg.removeEventListener('click',onBackdrop);res(dlg.returnValue==='ok')};
+    const onBackdrop=e=>{if(e.target===dlg)dlg.close('cancel')};
+    dlg.addEventListener('close',onClose);dlg.addEventListener('click',onBackdrop);
+    dlg.returnValue='cancel';dlg.showModal();
+    (danger?cancel:ok).focus();
+  });
+}
 async function mutate(fn,okMsg,failMsg){
   try{await fn();toast(demo?`${okMsg} (demo)`:okMsg);refresh()}catch(e){toast(e.message||failMsg)}
 }
@@ -343,9 +355,18 @@ function renderTable(key){
     host.replaceChildren(d);return;
   }
   const hasActs=!!spec.actions;
+  const bulkOn=!!spec.bulk&&isAdmin();
+  const idOf=spec.rowId||(v=>v.id);
+  if(bulkOn){spec.sel=spec.sel||new Set();const live=new Set(all.map(idOf));[...spec.sel].forEach(k=>{if(!live.has(k))spec.sel.delete(k)})}
   const t=E('table','tbl');
   const cap=E('caption','sr',spec.label);t.append(cap);
   const hr=E('tr');
+  let selAll=null;
+  if(bulkOn){
+    const th=E('th','sel');th.scope='col';
+    selAll=E('input','rowsel');selAll.type='checkbox';selAll.setAttribute('aria-label',`Select all ${rows.length} shown ${spec.label}`);
+    th.append(selAll);hr.append(th);
+  }
   spec.cols.forEach(c=>{
     const th=E('th');th.scope='col';
     if(c.sort){
@@ -362,6 +383,11 @@ function renderTable(key){
   const tbody=E('tbody');
   rows.forEach(v=>{
     const tr=E('tr');
+    if(bulkOn){
+      const td=E('td','sel');const cb=E('input','rowsel');cb.type='checkbox';cb.dataset.id=idOf(v);
+      cb.checked=spec.sel.has(idOf(v));cb.setAttribute('aria-label',`Select ${(spec.rowName||idOf)(v)}`);
+      td.append(cb);tr.append(td);
+    }
     spec.cols.forEach((c,i)=>{
       const td=E('td',(i===0?'cell-first':'')+(c.num?' num':''));td.dataset.label=c.label;
       const val=c.cell(v);
@@ -372,7 +398,34 @@ function renderTable(key){
     tbody.append(tr);
   });
   t.append(tbody);
-  host.replaceChildren(t);
+  if(!bulkOn){host.replaceChildren(t);return}
+  const bar=E('div','bulk');bar.setAttribute('role','region');bar.setAttribute('aria-label','Bulk actions');
+  const n=E('span','bulk-n');bar.append(n);
+  const boxes=()=>[...t.querySelectorAll('tbody .rowsel')];
+  const sync=()=>{
+    const bs=boxes(),on=bs.filter(b=>b.checked).length;
+    selAll.checked=on>0&&on===bs.length;selAll.indeterminate=on>0&&on<bs.length;
+    const total=spec.sel.size;bar.hidden=total===0;n.textContent=`${total} selected`;
+  };
+  spec.bulk.forEach(a=>{
+    const b=E('button','action',a.label);b.type='button';if(a.danger)b.classList.add('danger');
+    b.onclick=async()=>{
+      const picked=all.filter(v=>spec.sel.has(idOf(v)));if(!picked.length)return;
+      if(a.confirm&&!await confirmDialog(a.confirm(picked.length)))return;
+      b.disabled=true;
+      let okN=0;const failed=[];
+      for(const v of picked){try{await a.run(v);okN++;spec.sel.delete(idOf(v))}catch(e){failed.push(e.message||'failed')}}
+      b.disabled=false;
+      toast(failed.length?`${a.done} ${okN} of ${picked.length} · ${failed.length} failed (${failed[0]})`:`${a.done} ${okN} ${okN===1?'item':'items'}${demo?' (demo)':''}`);
+      refresh();
+    };
+    bar.append(b);
+  });
+  const clr=E('button','link-btn','Clear');clr.type='button';clr.onclick=()=>{spec.sel.clear();boxes().forEach(b=>b.checked=false);sync()};bar.append(clr);
+  selAll.onchange=()=>{boxes().forEach(b=>{b.checked=selAll.checked;if(b.checked)spec.sel.add(b.dataset.id);else spec.sel.delete(b.dataset.id)});sync()};
+  boxes().forEach(b=>{b.onchange=()=>{if(b.checked)spec.sel.add(b.dataset.id);else spec.sel.delete(b.dataset.id);sync()}});
+  sync();
+  host.replaceChildren(bar,t);
 }
 
 /* ---------- table definitions (all call existing API endpoints) ---------- */
@@ -385,8 +438,8 @@ defineTable('sites',{host:'#sitesTable',label:'sites',items:()=>D.sites,empty:['
     {id:'version',label:'Version',sort:v=>v.version||'',cell:v=>v.version||'—'},
     {id:'seen',label:'Last seen · queue',sort:v=>v.last_seen?Date.parse(v.last_seen):0,cell:v=>`${ago(v.last_seen)} · ${v.metrics?.queue_depth??0} queued / ${bytes(v.metrics?.queue_bytes||0)}`},
   ],
-  actions:v=>v.revoked?[]:[{label:'Revoke',admin:true,danger:true,click:()=>{
-    if(!confirm(`Revoke site ${v.name||v.id}?`))return;
+  actions:v=>v.revoked?[]:[{label:'Revoke',admin:true,danger:true,click:async()=>{
+    if(!await confirmDialog({title:`Revoke ${v.name||v.id}?`,body:'Its certificate stops being trusted and it can no longer sync. This cannot be undone from the console.',label:'Revoke site',danger:true}))return;
     mutate(()=>api(`/api/v1/sites/${encodeURIComponent(v.id)}/revoke`,{method:'POST',body:'{}'}),'Site revoked','Revoke failed');
   }}]});
 defineTable('devices',{host:'#devicesTable',label:'devices',items:()=>D.devices,empty:['No devices registered','Devices register through their site agent.','devices'],
@@ -420,8 +473,8 @@ defineTable('routes',{host:'#routesTable',label:'routes',items:()=>D.routes,empt
     {id:'method',label:'Method',sort:v=>v.method||'',cell:v=>v.method||'POST'},
     {id:'host',label:'Destination',sort:v=>routeHost(v),cell:v=>routeHost(v)},
   ],
-  actions:v=>[{label:'Delete',admin:true,danger:true,click:()=>{
-    if(!confirm(`Delete route ${v.name}?`))return;
+  actions:v=>[{label:'Delete',admin:true,danger:true,click:async()=>{
+    if(!await confirmDialog({title:`Delete route ${v.name}?`,body:'Matching events stop being forwarded to its destination.',label:'Delete route',danger:true}))return;
     mutate(()=>api(`/api/v1/routes/${encodeURIComponent(v.id)}`,{method:'DELETE'}),'Route deleted','Delete failed');
   }}]});
 function routeHost(v){try{return new URL(v.target_url).host}catch{return'invalid'}}
@@ -439,8 +492,8 @@ defineTable('deployments',{host:'#deploymentsTable',label:'applications',items:(
       const next=v.desired_state==='stopped'?'running':'stopped';
       mutate(()=>api(`/api/v1/deployments/${encodeURIComponent(v.id)}`,{method:'PATCH',body:JSON.stringify({desired_state:next})}),`Desired ${next}`,'Update failed');
     }},
-    {label:'Delete',admin:true,danger:true,click:()=>{
-      if(!confirm(`Delete deployment ${v.name}?`))return;
+    {label:'Delete',admin:true,danger:true,click:async()=>{
+      if(!await confirmDialog({title:`Delete ${v.name}?`,body:'The application is removed from its site.',label:'Delete application',danger:true}))return;
       mutate(()=>api(`/api/v1/deployments/${encodeURIComponent(v.id)}`,{method:'DELETE'}),'Deployment deleted','Delete failed');
     }}]});
 defineTable('alerts',{host:'#alertsTable',label:'alerts',items:()=>D.alerts.filter(x=>!x.resolved).slice().reverse(),empty:['No open alerts','Everything is quiet.','generic'],
@@ -452,7 +505,14 @@ defineTable('alerts',{host:'#alertsTable',label:'alerts',items:()=>D.alerts.filt
     {id:'raised',label:'Raised',sort:v=>v.created_at?Date.parse(v.created_at):0,cell:v=>ago(v.created_at)},
   ],
   actions:v=>[{label:'Resolve',admin:true,click:()=>mutate(()=>api(`/api/v1/alerts/${encodeURIComponent(v.id)}/resolve`,{method:'POST',body:'{}'}),'Alert resolved','Resolve failed')}]});
-defineTable('dlq',{host:'#dlqTable',label:'dead letters',items:()=>D.dlq,empty:['No failed deliveries','That is exactly what you want.','dlq'],
+const dlqId=v=>(v.delivery||{}).id;
+defineTable('dlq',{host:'#dlqTable',label:'dead letters',items:()=>D.dlq,rowId:dlqId,rowName:v=>(v.delivery||{}).topic||dlqId(v),
+  bulk:[
+    {label:'Replay selected',done:'Replayed',run:v=>api(`/api/v1/deadletters/${encodeURIComponent(dlqId(v))}/replay`,{method:'POST',body:'{}'})},
+    {label:'Delete selected',danger:true,done:'Deleted',
+      confirm:n=>({title:`Delete ${n} dead ${n===1?'letter':'letters'}?`,body:'Their payloads and retry history are removed. This cannot be undone.',label:`Delete ${n}`,danger:true}),
+      run:v=>api(`/api/v1/deadletters/${encodeURIComponent(dlqId(v))}`,{method:'DELETE'})}],
+empty:['No failed deliveries','That is exactly what you want.','dlq'],
   status:()=>'failed',text:v=>{const d=v.delivery||{};return`${d.topic} ${d.event_id} ${d.site_id||''} ${d.target_url||''} ${v.reason||d.last_error||''}`},
   cols:[
     {id:'topic',label:'Delivery',sort:v=>(v.delivery||{}).topic||'',cell:v=>{const d=v.delivery||{};return cellMain(d.topic,`${d.event_id} · ${v.reason||d.last_error||'failed'}`)}},
@@ -465,8 +525,8 @@ defineTable('dlq',{host:'#dlqTable',label:'dead letters',items:()=>D.dlq,empty:[
     return[
       {label:'Inspect',click:()=>inspectDLQ(v)},
       {label:'Replay',admin:true,click:()=>mutate(()=>api(`/api/v1/deadletters/${encodeURIComponent(d.id)}/replay`,{method:'POST',body:'{}'}),'Delivery replayed','Replay failed')},
-      {label:'Delete',admin:true,danger:true,click:()=>{
-        if(!confirm('Delete this dead letter?'))return;
+      {label:'Delete',admin:true,danger:true,click:async()=>{
+        if(!await confirmDialog({title:'Delete this dead letter?',body:'Its payload and retry history are removed. This cannot be undone.',label:'Delete',danger:true}))return;
         mutate(()=>api(`/api/v1/deadletters/${encodeURIComponent(d.id)}`,{method:'DELETE'}),'Dead letter deleted','Delete failed');
       }}];
   }});
@@ -484,8 +544,8 @@ function otaCounts(c){
   return n;
 }
 function otaAction(c,act,label,confirmText){
-  return{label,admin:true,danger:act==='abort',click:()=>{
-    if(confirmText&&!confirm(confirmText))return;
+  return{label,admin:true,danger:act==='abort',click:async()=>{
+    if(confirmText&&!await confirmDialog({title:confirmText,label,danger:act==='abort'}))return;
     mutate(()=>api(`/api/v1/ota/campaigns/${encodeURIComponent(c.id)}/${act}`,{method:'POST',body:'{}'}),`Campaign ${act}`,`${label} failed`);
   }};
 }
@@ -643,6 +703,23 @@ function drawSpark(host){
   host.setAttribute('aria-label',`Pending deliveries over the last ${n} samples, now ${walHist[n-1]}, peak ${max}`);
 }
 
+/* ---------- connection indicator ---------- */
+let lastOk=0,failing=false;
+function paintLive(){
+  const c=$('#liveChip'),t=$('#liveText');if(!c||!t)return;
+  const secs=lastOk?Math.max(0,Math.round((Date.now()-lastOk)/1000)):0;
+  let cls='',txt;
+  if(demo){cls='ok';txt='Demo data'}
+  else if(failing){cls='bad';txt=lastOk?`Connection lost · last update ${ago(new Date(lastOk))}`:'Connection lost · retrying'}
+  else if(!lastOk){txt='Connecting…'}
+  else if(document.hidden){cls='warn';txt='Paused while tab is hidden'}
+  else if(secs>20){cls='warn';txt=`Stale · updated ${secs}s ago`}
+  else{cls='ok';txt=`Live · updated ${secs}s ago`}
+  c.className=`live ${cls}`;t.textContent=txt;
+}
+setInterval(paintLive,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#appShell').hidden)refresh();paintLive()});
+
 /* ---------- refresh ---------- */
 async function refresh(){
   if(!token&&!demo)return;
@@ -664,9 +741,11 @@ async function refresh(){
     renderActivity(act,$('#liveLogPreview'),14);
     $('#fleetState').textContent=demo?'Demo data':'Connected';$('#fleetState').classList.add('ok');
     applyRoleUI();
+    lastOk=Date.now();failing=false;paintLive();
   }catch(e){
     $('#fleetState').textContent='Disconnected';$('#fleetState').classList.remove('ok');
-    if(token||demo)toast(e.message||'Could not load control plane')
+    const wasFailing=failing;failing=true;paintLive();
+    if((token||demo)&&!wasFailing)toast(e instanceof TypeError?'Cannot reach the control plane. Retrying…':(e.message||'Could not load control plane'))
   }
 }
 let pollStarted=false;

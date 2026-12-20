@@ -109,6 +109,7 @@ select{padding-right:28px}
 body.login-locked .app-shell{visibility:hidden!important;pointer-events:none!important}
 .demo-bar{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;padding:8px 16px;background:var(--info-bg);color:var(--info);font-size:13px;border-bottom:1px solid var(--line)}
 .demo-bar[hidden]{display:none}
+.demo-pending .demo-bar[hidden]{display:flex}
 .demo-badge{font-weight:700;letter-spacing:.08em;font-size:11px;background:var(--accent-fill);color:var(--accent-ink);padding:2px 8px;border-radius:980px}
 .demo-bar .link-btn{color:var(--info);text-decoration:underline}
 
@@ -322,3 +323,27 @@ dialog h3{font-size:24px;letter-spacing:-.03em;margin:0 0 14px;font-weight:700}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
 @media (forced-colors:active){.status,.chip{border:1px solid CanvasText}}
+
+/* confirm dialog */
+.confirm-body{margin:0;color:var(--ink-2);font-size:15px;line-height:1.5}
+.confirm-body:empty{display:none}
+dialog .primary.danger{background:var(--bad);color:var(--bg)}
+dialog .primary.danger:hover{filter:brightness(1.08)}
+/* bulk selection */
+.tbl th.sel,.tbl td.sel{width:44px;padding-right:0}
+.rowsel{width:18px;height:18px;accent-color:var(--accent-fill);cursor:pointer;margin:0}
+.bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--info-bg);color:var(--info);border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+.bulk[hidden]{display:none}
+.bulk .bulk-n{margin-right:auto}
+/* live connection indicator */
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--off)}
+.live.ok .live-dot{background:var(--ok)}
+.live.warn{color:var(--warn)}.live.warn .live-dot{background:var(--warn)}
+.live.bad{color:var(--bad)}.live.bad .live-dot{background:var(--bad)}
+@media (max-width:720px){
+  .tbl td.sel{display:block;width:auto;padding:0 0 6px}
+  .tbl td.sel::before{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.live.ok .live-dot{animation:livepulse 2.4s ease-out infinite}}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 45%,transparent)}70%,100%{box-shadow:0 0 0 6px transparent}}

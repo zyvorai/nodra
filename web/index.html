@@ -13,9 +13,9 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
   <title>Nodra — Edge runtime</title>
   <meta name="description" content="Nodra keeps sites moving when the cloud doesn't. Source-available edge runtime, local MQTT, offline queues, device twins and fleet control." />
   <link rel="icon" type="image/svg+xml" href="/assets/nodra-mark.svg" />
-  <script src="/assets/theme.js?v=4"></script>
-  <link rel="stylesheet" href="/assets/app.css?v=4" />
-  <link rel="stylesheet" href="/assets/login.css?v=4" />
+  <script src="/assets/theme.js?v=5"></script>
+  <link rel="stylesheet" href="/assets/app.css?v=5" />
+  <link rel="stylesheet" href="/assets/login.css?v=5" />
 </head>
 <body class="login-locked">
   <!-- Icon sprite: monochrome (currentColor) status and UI icons. Referenced with <use href="#i-…">. -->
@@ -101,6 +101,7 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
         <button type="button" data-theme-set="dark" aria-pressed="false" title="Dark"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr">Dark</span></button>
         <button type="button" data-theme-set="system" aria-pressed="true" title="System"><svg class="ico" aria-hidden="true"><use href="#i-auto"/></svg><span class="sr">System</span></button>
       </div>
+      <span id="liveChip" class="live" role="status" title="Connection to the control plane"><i class="live-dot" aria-hidden="true"></i><span id="liveText">Connecting…</span></span>
       <span id="roleChip" class="chip" title="Session role">Admin</span>
       <button id="signOutBtn" class="ghost" type="button">Sign out</button>
     </div>
@@ -229,7 +230,15 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
     </div>
   </dialog>
 
+  <dialog id="confirmDlg" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+    <form method="dialog" class="dlg-body">
+      <h3 id="confirmTitle"></h3>
+      <p id="confirmBody" class="confirm-body"></p>
+      <div class="dialog-actions"><button id="confirmCancel" class="ghost" type="submit" value="cancel">Cancel</button><button id="confirmOk" class="primary" type="submit" value="ok">Confirm</button></div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="/assets/app.js?v=4"></script>
+  <script src="/assets/app.js?v=5"></script>
 </body>
 </html>
