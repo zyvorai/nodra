@@ -29,8 +29,11 @@ grep -Fq 'login-store-page' <<<"$HOME_HTML"
 grep -Fq 'Built by Zyvor' <<<"$HOME_HTML"
 LOGIN="$(curl -fsS -X POST "http://127.0.0.1:$SERVER_PORT/api/v1/auth/login" -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"admin-smoke"}')"
-echo "$LOGIN" | grep -Fq '"token":"admin-smoke"'
-OVERVIEW="$(curl -fsS -H 'Authorization: Bearer admin-smoke' "http://127.0.0.1:$SERVER_PORT/api/v1/overview")"
+# Login returns a short-lived session token (not the static admin token).
+echo "$LOGIN" | grep -Fq '"expires_at"'
+SESSION="$(printf '%s' "$LOGIN" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')"
+[[ -n "$SESSION" && "$SESSION" != admin-smoke ]] || { echo "smoke: login did not return a session token: $LOGIN" >&2; exit 1; }
+OVERVIEW="$(curl -fsS -H "Authorization: Bearer $SESSION" "http://127.0.0.1:$SERVER_PORT/api/v1/overview")"
 echo "$OVERVIEW" | grep -Eq '"sites":[1-9]'
 for path in sites devices routes deployments alerts deadletters; do
   body="$(curl -fsS -H 'Authorization: Bearer admin-smoke' "http://127.0.0.1:$SERVER_PORT/api/v1/${path}")"
