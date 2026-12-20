@@ -114,10 +114,7 @@ body.login-locked .app-shell{visibility:hidden!important;pointer-events:none!imp
 
 .nav{position:sticky;top:0;z-index:30;width:100%;max-width:none;margin:0;padding:10px max(24px,calc((100% - 1180px)/2)) 0;background:var(--nav-bg);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand search tools" "tabs tabs tabs";column-gap:20px;row-gap:6px;align-items:center}
 .brand{grid-area:brand;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:-.02em}
-.brand-mark{display:block;flex:0 0 auto}
-.brand-zyvor{font-weight:800;color:#e0480f;margin-right:.22em}
-:root[data-theme="dark"] .brand-zyvor{color:#ff7a3d}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand-zyvor{color:#ff7a3d}}
+.brand-mark{display:block;flex:0 0 auto;border-radius:6px}
 .search{grid-area:search;position:relative;justify-self:center;width:min(440px,100%);display:flex;align-items:center}
 .search .ico{position:absolute;left:12px;color:var(--ink-2);pointer-events:none}
 .search input{width:100%;padding-left:36px;padding-right:34px;border-radius:980px;background:var(--bg-alt);border-color:transparent;min-height:36px}

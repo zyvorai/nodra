@@ -14,6 +14,9 @@
 
 ## Unreleased
 
+- Console: Nodra has its own logo (N built from four edge nodes) in the nav, login, favicon, README and docs site.
+- Console: removed the footer, licence and "Built by" lines, the login pills, host facts table and lab-default hint for a cleaner layout.
+
 - Console redesign (apple.com-style): new design system with light, dark and
   system themes (toggle persists in `localStorage`, applied before first paint),
   redesigned sign-in screen and every page, original two-tone blue

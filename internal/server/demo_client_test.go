@@ -39,7 +39,7 @@ func TestClientDemoWalkthrough(t *testing.T) {
 		t.Fatalf("dashboard %d", code)
 	}
 	html := string(body)
-	for _, want := range []string{"Sign in to Nodra", "login-store-page", "login-wordmark", "Built by Zyvor", "loginForm", "zyvor-mark"} {
+	for _, want := range []string{"Sign in to Nodra", "login-store-page", "loginForm", "nodra-mark"} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("dashboard missing %q", want)
 		}
