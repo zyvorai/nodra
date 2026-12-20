@@ -33,15 +33,28 @@ jobs:
         run: |
           kubectl -n nodra-e2e port-forward svc/nodra 18080:8080 >/tmp/pf.log 2>&1 &
           PF=$!; trap 'kill $PF 2>/dev/null || true' EXIT
-          for i in $(seq 1 50); do curl -fsS http://127.0.0.1:18080/readyz && break; sleep .2; done
-          curl -fsS -H 'Authorization: Bearer e2e-admin' http://127.0.0.1:18080/api/v1/overview | grep -q 'dead_letters'
+          B=http://127.0.0.1:18080; A='Authorization: Bearer e2e-admin'
+          step() { echo "::group::$1"; }
+          for i in $(seq 1 50); do curl -fsS $B/readyz && break; sleep .2; done
+          echo "--- overview"; OV=$(curl -sS -H "$A" $B/api/v1/overview); echo "$OV"
+          echo "$OV" | grep -q 'dead_letters' || { echo "::error::overview has no dead_letters"; exit 1; }
           # Wait for simulator to seed sites
           for i in $(seq 1 40); do
-            OV=$(curl -fsS -H 'Authorization: Bearer e2e-admin' http://127.0.0.1:18080/api/v1/overview)
+            OV=$(curl -sS -H "$A" $B/api/v1/overview)
             echo "$OV" | grep -Eq '"sites":[1-9]' && echo "$OV" | grep -Eq '"online_sites":[1-9]' && break
             sleep .5
           done
-          curl -fsS -H 'Authorization: Bearer e2e-admin' http://127.0.0.1:18080/api/v1/overview | grep -Eq '"sites":[1-9]'
-          curl -fsS -H 'Authorization: Bearer e2e-admin' http://127.0.0.1:18080/api/v1/activity?limit=50 | grep -Eq 'chapter|seed|Site'
-          curl -fsS -X POST http://127.0.0.1:18080/api/v1/auth/login -H 'Content-Type: application/json' \
-            -d '{"username":"admin","password":"e2e-admin"}' | grep -q '"token":"e2e-admin"'
+          echo "--- overview after wait"; echo "$OV"
+          echo "$OV" | grep -Eq '"sites":[1-9]' || { echo "::error::no sites seeded"; kubectl -n nodra-e2e logs deploy/nodra-sim --tail=40; exit 1; }
+          echo "--- activity"; AC=$(curl -sS -H "$A" "$B/api/v1/activity?limit=50"); echo "$AC" | head -c 1500; echo
+          echo "$AC" | grep -Eq 'chapter|seed|Site' || { echo "::error::activity has no chapter/seed/Site entries"; exit 1; }
+          # Login issues a session token (with an expiry), not the static admin token.
+          echo "--- login"; LG=$(curl -sS -X POST $B/api/v1/auth/login -H 'Content-Type: application/json' \
+            -d '{"username":"admin","password":"e2e-admin"}')
+          TOKEN=$(echo "$LG" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+          [ -n "$TOKEN" ] || { echo "::error::login returned no token"; exit 1; }
+          echo "$LG" | grep -q '"expires_at"' || { echo "::error::login response has no expires_at"; exit 1; }
+          echo "login ok, session token issued"
+          curl -fsS -H "Authorization: Bearer $TOKEN" $B/api/v1/overview | grep -q 'dead_letters' \
+            || { echo "::error::the session token from login does not authorise the API"; exit 1; }
+          echo "session token authorises the API"
