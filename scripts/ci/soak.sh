@@ -109,6 +109,20 @@ cp_metric() {
   "${CURL[@]}" "$CP_BASE/metrics" 2>/dev/null | grep -E "^${name} " | tail -1 | awk '{print $2}' | grep -E '^[0-9]+$' || echo 0
 }
 
+# cp_store_events prints how many events the control plane's store holds, from
+# /api/v1/overview. Unlike nodra_events_total it is persisted state, so it does not
+# reset when the control plane restarts. Prints -1 if it cannot be read.
+cp_store_events() {
+  local out
+  out=$("${CURL[@]}" -H "Authorization: Bearer $ADMIN_TOKEN" "$CP_BASE/api/v1/overview" 2>/dev/null \
+    | python3 -c 'import json,sys
+try:
+    print(int(json.load(sys.stdin)["events"]))
+except Exception:
+    print(-1)' 2>/dev/null)
+  echo "${out:--1}"
+}
+
 cp_ready() {
   "${CURL[@]}" -o /dev/null -w '%{http_code}' "$CP_BASE/readyz" 2>/dev/null || echo 000
 }
@@ -236,6 +250,7 @@ RESTARTS_CP_START=$( [ "$LAB_MODE" != "1" ] && restart_count control-plane || ec
 RESTARTS_AGENT_START=$( [ "$LAB_MODE" != "1" ] && restart_count edge-agent || echo 0)
 
 EVENTS_START=$(cp_metric nodra_events_total)
+STORE_EVENTS_START=$(cp_store_events)
 DELIVERIES_START=$(cp_metric nodra_deliveries_total)
 DEADLETTERS_START=$(cp_metric nodra_dead_letters)
 FAILURES_START=$(cp_metric nodra_delivery_failures_total)
@@ -249,6 +264,8 @@ write_summary() {
   local interrupted="$1"
   local events_end deliveries_end deadletters_end failures_end pending_end
   events_end=$(cp_metric nodra_events_total)
+  local store_events_end
+  store_events_end=$(cp_store_events)
   deliveries_end=$(cp_metric nodra_deliveries_total)
   deadletters_end=$(cp_metric nodra_dead_letters)
   failures_end=$(cp_metric nodra_delivery_failures_total)
@@ -296,6 +313,9 @@ if ingest.exists():
             http_accepted += 1
         elif line.strip() == "mqtt":
             mqtt_published += 1
+# Persisted store count survives control-plane restarts; the process counter does not.
+store_start, store_end = $STORE_EVENTS_START, $store_events_end
+store_gain = (store_end - store_start) if store_start >= 0 and store_end >= 0 else 0
 spool_end = 0
 if samples:
     health = samples[-1].get("agent_healthz") or {}
@@ -321,7 +341,9 @@ out = {
     "integrity": {
         "http_accepted": http_accepted,
         "mqtt_published": mqtt_published,
-        "events_persisted": monotonic(series(samples, "events")),
+        "events_persisted": max(monotonic(series(samples, "events")), store_gain),
+        "events_persisted_counter": monotonic(series(samples, "events")),
+        "events_persisted_store": store_gain,
         "deliveries_forwarded": monotonic(series(samples, "deliveries")),
         "dead_letters": monotonic(series(samples, "dead_letters")),
         "duplicates": monotonic(series(samples, "duplicates")),
