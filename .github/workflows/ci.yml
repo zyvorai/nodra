@@ -65,9 +65,15 @@ jobs:
       - run: helm template nodra charts/nodra --namespace nodra-system --set secrets.adminToken=test-admin --set secrets.enrollmentToken=test-enroll > /tmp/nodra.yaml
       - run: helm template nodra charts/nodra -f charts/nodra/values-demo.yaml --namespace nodra-demo --set image.repository=nodra --set image.tag=demo > /tmp/nodra-demo.yaml
       - run: helm template nodra charts/nodra -f charts/nodra/values-production.yaml --namespace nodra > /tmp/nodra-production.yaml
-      - run: grep -q 'kind: Certificate' /tmp/nodra-production.yaml && grep -q 'kind: PodMonitor' /tmp/nodra-production.yaml && grep -q 'helm.sh/hook: test' /tmp/nodra-production.yaml && grep -q 'existingSecret' charts/nodra/values-production.yaml && ! grep -q 'kind: Secret' /tmp/nodra-production.yaml
+      - run: |
+          grep -q 'kind: Certificate' /tmp/nodra-production.yaml &&
+          grep -q 'kind: PodMonitor' /tmp/nodra-production.yaml &&
+          grep -q 'helm.sh/hook: test' /tmp/nodra-production.yaml &&
+          grep -q 'existingSecret' charts/nodra/values-production.yaml &&
+          ! grep -q 'kind: Secret' /tmp/nodra-production.yaml
       - run: helm template nodra charts/nodra --namespace nodra --set backup.enabled=true --set backup.host=10.8.0.10 --set backup.existingClaim=nodra-dumps --set secrets.adminToken=test-admin --set secrets.enrollmentToken=test-enroll > /tmp/nodra-backup.yaml
-      - run: grep -q 'kind: CronJob' /tmp/nodra-backup.yaml
+      - run: |
+          grep -q 'kind: CronJob' /tmp/nodra-backup.yaml
       - run: kubectl kustomize --load-restrictor LoadRestrictionsNone deployments/kustomize/base > /tmp/kustomized.yaml
       - run: kubectl kustomize --load-restrictor LoadRestrictionsNone deployments/kustomize/demo > /tmp/kustomized-demo.yaml
       # kubectl apply --dry-run=client still requires live API discovery (it needs
