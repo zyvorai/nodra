@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"os"
 	"regexp"
 	"strings"
@@ -30,7 +31,20 @@ type PostgresStore struct {
 	err  error
 }
 
-const occRetries = 8
+// occRetries bounds optimistic-concurrency retries. Writers back off with jitter
+// so many concurrent updaters of one row cannot starve each other.
+const occRetries = 64
+
+func occBackoff(attempt int) {
+	if attempt == 0 {
+		return
+	}
+	limit := attempt * 2
+	if limit > 40 {
+		limit = 40
+	}
+	time.Sleep(time.Duration(1+rand.IntN(limit)) * time.Millisecond)
+}
 
 var identRe = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
@@ -194,6 +208,7 @@ func (s *PostgresStore) SetTwin(v model.Twin) error {
 func (s *PostgresStore) UpdateTwin(deviceID string, fn func(*model.Twin)) error {
 	ctx := context.Background()
 	for attempt := 0; attempt < occRetries; attempt++ {
+		occBackoff(attempt)
 		var raw []byte
 		var rev int64
 		err := s.db.QueryRowContext(ctx, `SELECT data, revision FROM nodra_twins WHERE device_id = $1`, deviceID).Scan(&raw, &rev)
@@ -455,6 +470,7 @@ func (s *PostgresStore) upsertDoc(ctx context.Context, table, idCol, id string, 
 
 func occDoc[T any](ctx context.Context, s *PostgresStore, table, idCol, id string, fn func(*T) []sqlCol) error {
 	for attempt := 0; attempt < occRetries; attempt++ {
+		occBackoff(attempt)
 		raw, rev, ok, err := s.loadRev(ctx, table, idCol, id)
 		if err != nil {
 			return err
