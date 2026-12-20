@@ -444,31 +444,39 @@ heap_loop() {
 
 # --- background sampler: runs for the whole soak, independent of the two drill loops ---
 
-sampler_loop() {
-  local end=$((SECONDS + DURATION))
+# take_sample appends one sample to $SAMPLES. The WAN loop also calls it just
+# before stopping the control plane: its counters are process-local and reset on
+# restart, so increments since the last periodic sample would otherwise drop out
+# of the accounting (accepted > accounted) at every restart.
+take_sample() {
   local vol
   vol=$(data_volume_path)
+  local ts ready spool cp_stats agent_stats disk_pct events deliveries dead dupes pending
+  ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  ready=$(cp_ready)
+  spool=$(agent_healthz_json)
+  disk_pct=$(disk_usage_pct "$vol")
+  events=$(cp_metric nodra_events_total)
+  deliveries=$(cp_metric nodra_deliveries_total)
+  dead=$(cp_metric nodra_dead_letters)
+  dupes=$(cp_metric nodra_events_duplicate_total)
+  pending=$(cp_metric nodra_pending_deliveries)
+  if [ "$LAB_MODE" != "1" ]; then
+    cp_stats=$(container_stats_json control-plane)
+    agent_stats=$(container_stats_json edge-agent)
+  else
+    cp_stats='{"mem_bytes":0,"cpu_pct":0}'
+    agent_stats='{"mem_bytes":0,"cpu_pct":0}'
+  fi
+  printf '{"ts":"%s","cp_ready_code":"%s","disk_pct":%s,"agent_healthz":%s,"cp_stats":%s,"agent_stats":%s,"events":%s,"deliveries":%s,"dead_letters":%s,"duplicates":%s,"pending":%s}\n' \
+    "$ts" "$ready" "${disk_pct:-0}" "$spool" "$cp_stats" "$agent_stats" \
+    "${events:-0}" "${deliveries:-0}" "${dead:-0}" "${dupes:-0}" "${pending:-0}" >>"$SAMPLES"
+}
+
+sampler_loop() {
+  local end=$((SECONDS + DURATION))
   while [ "$SECONDS" -lt "$end" ]; do
-    local ts ready spool cp_stats agent_stats disk_pct events deliveries dead dupes pending
-    ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-    ready=$(cp_ready)
-    spool=$(agent_healthz_json)
-    disk_pct=$(disk_usage_pct "$vol")
-    events=$(cp_metric nodra_events_total)
-    deliveries=$(cp_metric nodra_deliveries_total)
-    dead=$(cp_metric nodra_dead_letters)
-    dupes=$(cp_metric nodra_events_duplicate_total)
-    pending=$(cp_metric nodra_pending_deliveries)
-    if [ "$LAB_MODE" != "1" ]; then
-      cp_stats=$(container_stats_json control-plane)
-      agent_stats=$(container_stats_json edge-agent)
-    else
-      cp_stats='{"mem_bytes":0,"cpu_pct":0}'
-      agent_stats='{"mem_bytes":0,"cpu_pct":0}'
-    fi
-    printf '{"ts":"%s","cp_ready_code":"%s","disk_pct":%s,"agent_healthz":%s,"cp_stats":%s,"agent_stats":%s,"events":%s,"deliveries":%s,"dead_letters":%s,"duplicates":%s,"pending":%s}\n' \
-      "$ts" "$ready" "${disk_pct:-0}" "$spool" "$cp_stats" "$agent_stats" \
-      "${events:-0}" "${deliveries:-0}" "${dead:-0}" "${dupes:-0}" "${pending:-0}" >>"$SAMPLES"
+    take_sample
     sleep "$SAMPLE_INTERVAL"
   done
 }
@@ -482,6 +490,7 @@ wan_loop() {
     [ "$SECONDS" -ge "$end" ] && break
     local pre_spool post_spool t0 outage_start outage_end time_to_ready
     pre_spool=$(agent_healthz_json)
+    take_sample
     outage_start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
     cp_stop
     sleep "$WAN_DOWNTIME"
