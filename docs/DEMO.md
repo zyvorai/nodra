@@ -37,7 +37,7 @@ Default UI port is `NODRA_PORT` (see compose file). Credentials match the demo a
 
 ## Console walkthrough
 
-1. Open the control plane URL. The login gate uses Kryton-style chapters: **Product** → **This edge** → **Sign in**.
+1. Open the control plane URL. The sign-in screen shows the hero, this edge's host/port/version, and the credentials form. Use the sun/moon/half-circle control to pick light, dark or system theme (remembered in this browser).
 2. Sign in with `NODRA_ADMIN_USER` / `NODRA_ADMIN_PASSWORD` (password defaults to `NODRA_ADMIN_TOKEN`).
 3. Walk the tabs:
 
@@ -48,10 +48,19 @@ Default UI port is `NODRA_PORT` (see compose file). Credentials match the demo a
 | Devices | Devices + twins; **Set desired** on twins (admin) |
 | Streams | Routes; create form / seed / **Delete** (admin) |
 | Apps | Deployments + alerts; create / start-stop / resolve (admin) |
-| Dead letters | Replay + **Delete** (admin) |
+| Fleet | Site health, version spread, OTA campaigns with wave progress (admin: start / promote / pause / resume / abort) |
+| WAL | Pending deliveries and queue size, spool fill and time-to-full per site |
+| Dead letters | **Inspect** payload, **Replay**, **Delete** (admin) |
 | Logs | Mac Terminal–style activity stream |
 
 Viewer login (`NODRA_VIEWER_*`) can browse but not mutate.
+
+### Demo data, search and tour
+
+- **Demo data**: open the console with `?demo=1` (or use *Explore with demo data* on the sign-in screen) to browse generated fixtures. Everything is created in the browser and clearly labelled DEMO; no API request is made. The *Demo data* switch in the top bar also appears when the connected control plane contains `nodra-sim` / `demo-client.sh` sites.
+- **Search**: press `/` to search sites, devices, twins, routes, apps, alerts, campaigns and dead letters. Each table also has a filter, status menu, sortable column headers and saved views (stored in `localStorage`).
+- **Tour**: a four-step tour runs on first sign-in; skip it with *Skip tour* or Esc. *Take the tour* on Overview replays it.
+
 
 
 4. **Refresh fleet** reloads overview data. **Sign out** clears the session token and returns to the login gate.
