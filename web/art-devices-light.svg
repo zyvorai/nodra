@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>Empty device list with a device and its twin</title>
+<ellipse cx="160" cy="176" rx="110" ry="14" fill="#cfe4fc" fill-opacity=".6"/>
+<rect x="52" y="56" width="130" height="92" rx="18" fill="#e8f1fd" fill-opacity="1" stroke="#1d1d1f" stroke-opacity=".18" stroke-width="2"/>
+<rect x="98" y="40" width="130" height="92" rx="18" fill="#ffffff" fill-opacity="1" stroke="#1d1d1f" stroke-opacity=".18" stroke-width="2"/>
+<rect x="116" y="62" width="62" height="9" rx="4.5" fill="#0071e3"/><rect x="116" y="80" width="94" height="8" rx="4" fill="#cfe4fc"/><rect x="116" y="96" width="76" height="8" rx="4" fill="#cfe4fc"/>
+<circle cx="210" cy="66" r="6" fill="#0071e3"/>
+<path d="M150 132 v22" stroke="#1d1d1f" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
+<path d="M172 132 v22" stroke="#1d1d1f" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
+<path d="M194 132 v22" stroke="#1d1d1f" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
+<path d="M232 108 h26 m-8 -8 l8 8 -8 8" stroke="#0071e3" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

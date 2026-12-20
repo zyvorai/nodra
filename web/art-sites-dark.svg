@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>Empty map: no edge sites enrolled yet</title>
+<ellipse cx="160" cy="176" rx="110" ry="14" fill="#17406b" fill-opacity=".6"/>
+<path d="M70 120 L160 96" stroke="#2997ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9" fill="none"/>
+<path d="M160 96 L250 124" stroke="#2997ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9" fill="none"/>
+<path d="M70 157.4 C 39.2 128.8, 48 98, 70 98 C 92 98, 100.8 128.8, 70 157.4z" fill="#17406b" stroke="#f5f5f7" stroke-opacity=".15" stroke-width="2"/>
+<circle cx="70" cy="120" r="9.24" fill="#2997ff"/>
+<path d="M160 142.75 C 121.5 107.0, 132.5 68.5, 160 68.5 C 187.5 68.5, 198.5 107.0, 160 142.75z" fill="#2997ff" stroke="#f5f5f7" stroke-opacity=".15" stroke-width="2"/>
+<circle cx="160" cy="96" r="11.549999999999999" fill="#04121f"/>
+<path d="M250 161.4 C 219.2 132.8, 228 102, 250 102 C 272 102, 280.8 132.8, 250 161.4z" fill="#17406b" stroke="#f5f5f7" stroke-opacity=".15" stroke-width="2"/>
+<circle cx="250" cy="124" r="9.24" fill="#2997ff"/>
+</svg>
