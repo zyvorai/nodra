@@ -54,9 +54,6 @@
 .login-facts dt{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .login-facts dd{margin:2px 0 0;font-size:13px;font-weight:500;overflow-wrap:anywhere}
 .login-hint{margin:0;color:var(--ink-2);font-size:12px;text-align:center}
-.login-footer{margin:0;padding:14px max(20px,4vw);border-top:1px solid var(--line);color:var(--ink-2);font-size:12px;text-align:center;flex:0 0 auto}
-.login-footer a{color:var(--accent-text);text-decoration:none}
-.login-footer a:hover{text-decoration:underline}
 
 @keyframes login-fade-in-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes login-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}

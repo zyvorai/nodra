@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/readme/nodra-logo.svg" alt="Nodra" width="96" height="96">
+
 # Nodra
 
 [![CI](https://github.com/zyvorai/nodra/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/nodra/actions/workflows/ci.yml)

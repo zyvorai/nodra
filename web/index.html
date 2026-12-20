@@ -12,7 +12,7 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <title>Nodra — Edge runtime</title>
   <meta name="description" content="Nodra keeps sites moving when the cloud doesn't. Source-available edge runtime, local MQTT, offline queues, device twins and fleet control." />
-  <link rel="icon" type="image/svg+xml" href="/assets/zyvor-mark.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/nodra-mark.svg" />
   <script src="/assets/theme.js?v=4"></script>
   <link rel="stylesheet" href="/assets/app.css?v=4" />
   <link rel="stylesheet" href="/assets/login.css?v=4" />
@@ -39,11 +39,10 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
   <div id="loginGate" class="auth-backdrop login-page login-store-page open" data-testid="login-page" aria-hidden="false">
     <header class="login-top">
-      <a class="login-brand" href="https://zyvor.dev" target="_blank" rel="noopener noreferrer">
-        <img class="login-mark brand-logo" src="/assets/zyvor-mark.svg" alt="Zyvor" width="28" height="28">
-        <span><span class="brand-zyvor">zyvor</span> Nodra</span>
+      <a class="login-brand" href="/">
+        <img class="login-mark brand-logo" src="/assets/nodra-mark.svg" alt="Nodra" width="28" height="28">
+        <span>Nodra</span>
       </a>
-      <span class="login-localnav-host" id="loginNavHost"></span>
       <div class="theme-toggle" role="group" aria-label="Colour theme">
         <button type="button" data-theme-set="light" aria-pressed="false" title="Light"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span class="sr">Light</span></button>
         <button type="button" data-theme-set="dark" aria-pressed="false" title="Dark"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr">Dark</span></button>
@@ -54,15 +53,8 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
     <main class="login-store-scroll" aria-label="Sign in to Nodra">
       <div class="login-grid">
         <section id="login-product" class="login-hero" aria-label="Nodra">
-          <p class="login-wordmark">Nodra</p>
           <h1 class="login-hero-title">Cloud optional.<br>Edge operational.</h1>
-          <p class="login-tagline">Nodra is Zyvor’s edge runtime: local MQTT, durable queues, device twins and fleet control when the WAN disappears.</p>
-          <div class="login-pill-row">
-            <span class="login-pill" data-tone="sky"><span class="login-pill-dot" aria-hidden="true"></span>mqtt</span>
-            <span class="login-pill" data-tone="violet"><span class="login-pill-dot" aria-hidden="true"></span>twins</span>
-            <span class="login-pill" data-tone="emerald"><span class="login-pill-dot" aria-hidden="true"></span>offline</span>
-            <span class="login-pill" data-tone="amber"><span class="login-pill-dot" aria-hidden="true"></span>a–z sim</span>
-          </div>
+          <p class="login-tagline">Local MQTT, durable queues, device twins and fleet control, even when the WAN disappears.</p>
           <div class="art login-art">
             <img class="art-l" src="/assets/art-hero-light.svg" alt="" width="640" height="460">
             <img class="art-d" src="/assets/art-hero-dark.svg" alt="" width="640" height="460">
@@ -71,7 +63,6 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
         <section id="login-sign-in" class="login-panel" aria-label="Credentials">
           <div class="login-card" id="loginCard">
-            <img class="login-mark-sm" src="/assets/zyvor-mark.svg" alt="" width="40" height="40">
             <h2 class="login-form-heading">Sign in to Nodra</h2>
             <p class="login-sign-in-context">Control plane on <span class="login-apple-host" id="loginSignHost">localhost</span></p>
             <form id="loginForm" class="login-apple-step" autocomplete="on">
@@ -84,30 +75,18 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
             </form>
             <a id="oidcLoginLink" href="/api/v1/auth/oidc/login" class="login-secondary-link">Sign in with SSO</a>
             <a id="demoLink" href="?demo=1" class="login-secondary-link">Explore with demo data</a>
-            <p class="login-security-note">Credentials stay in session storage for this browser tab only. Demo data never contacts the control plane.</p>
           </div>
-
-          <dl class="login-facts" aria-label="This edge">
-            <div><dt>Edge</dt><dd id="loginDestHost">localhost.</dd></div>
-            <div><dt>Host</dt><dd id="loginFactHost">—</dd></div>
-            <div><dt>Port</dt><dd id="loginFactPort">—</dd></div>
-            <div><dt>Origin</dt><dd id="loginFactOrigin">—</dd></div>
-            <div><dt>Ready</dt><dd id="loginFactReady">—</dd></div>
-            <div><dt>Version</dt><dd id="loginFactVersion">—</dd></div>
-          </dl>
-          <p class="login-hint">Lab default: <span class="login-apple-host">admin</span> / admin token from deploy (<span class="login-apple-host">nodra-lab-admin</span>).</p>
         </section>
       </div>
     </main>
-    <p class="login-footer">Nodra by <a href="https://zyvor.dev" target="_blank" rel="noopener noreferrer">Zyvor</a> · Zyvor Production Licence · zyvor.dev</p>
   </div>
 
   <div id="appShell" class="app-shell" hidden>
   <div id="demoBar" class="demo-bar" role="status" hidden><span class="demo-badge">DEMO</span><span>Fixture data generated in this browser. Nothing is read from or sent to a control plane.</span><button id="demoExit" class="link-btn" type="button">Exit demo</button></div>
   <header class="nav shell">
-    <a class="brand" href="https://zyvor.dev" target="_blank" rel="noopener" aria-label="Zyvor home">
-      <svg class="brand-mark" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2h14L6.6 16H16" fill="none" stroke="#ff5a15" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
-      <span><span class="brand-zyvor">zyvor</span> Nodra</span>
+    <a class="brand" href="#overview" aria-label="Nodra home">
+      <img class="brand-mark" src="/assets/nodra-mark.svg" alt="" width="22" height="22">
+      <span>Nodra</span>
     </a>
     <div class="search" role="search">
       <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
@@ -132,7 +111,7 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
   <main class="shell workspace" id="main">
     <section class="hero" data-page="overview">
-      <div class="eyebrow"><span></span> EDGE RUNTIME · ZYVOR PRODUCTION LICENCE</div>
+      <div class="eyebrow"><span></span> EDGE RUNTIME</div>
       <h1>Cloud optional.<br><b>Edge operational.</b></h1>
       <p>Run local MQTT, route data, reconcile applications, synchronize device twins, and preserve events through unreliable networks, without a SaaS dependency.</p>
       <div class="hero-actions"><button id="refreshBtn" class="primary" type="button">Refresh fleet</button><a class="link" href="/api/v1/version">API status ↗</a><button id="tourBtn" class="link-btn" type="button">Take the tour</button></div>
@@ -231,8 +210,6 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
       </div>
     </section>
   </main>
-
-  <footer class="shell footer"><span>Nodra v0.2 · Zyvor Production Licence · Built by Zyvor</span><span>Run apps. Move data. Control the edge.</span></footer>
 
   <div id="tour" class="tour" role="dialog" aria-modal="false" aria-labelledby="tourTitle" hidden>
     <p class="tour-step" id="tourStep"></p>

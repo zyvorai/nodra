@@ -158,22 +158,9 @@ function loginDest(){
 }
 async function fillLoginContext(){
   const d=loginDest();
-  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v||'—'};
-  set('#loginDestHost',(d.host||'localhost')+'.');
-  set('#loginFactHost',d.host);
-  set('#loginFactPort',d.port||'—');
-  set('#loginFactOrigin',d.origin);
-  set('#loginNavHost',d.host);
-  set('#loginSignHost',d.host);
-  document.title=`Sign in · Nodra · ${d.host||'edge'}`;
-  try{
-    const ready=await fetch('/readyz').then(r=>r.json()).catch(()=>null);
-    set('#loginFactReady',(ready&&ready.status)||'—');
-  }catch{set('#loginFactReady','—')}
-  try{
-    const ver=await fetch('/api/v1/version').then(r=>r.json()).catch(()=>null);
-    set('#loginFactVersion',(ver&&(ver.version||ver.Version))||'—');
-  }catch{set('#loginFactVersion','—')}
+  const el=$('#loginSignHost');
+  if(el)el.textContent=d.host;
+  document.title=`Sign in · Nodra`;
 }
 
 async function ensureSession(){
