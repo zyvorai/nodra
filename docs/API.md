@@ -25,10 +25,13 @@ Empty list endpoints return JSON arrays (`[]`), never `null`.
 
 ```json
 {
-  "token": "<admin-token>",
+  "token": "<session-token>",
+  "expires_at": "2026-01-01T13:00:00Z",
   "user": {"username":"admin","role":"admin"}
 }
 ```
+
+The token is a short-lived console session (`NODRA_SESSION_TTL`), not the static admin token. Refresh and logout rotate or revoke it. The static admin and viewer tokens still work as bearers for automation.
 
 `GET /auth/me` — requires bearer; returns the current admin user descriptor.
 
@@ -38,7 +41,7 @@ Defaults: `NODRA_ADMIN_USER=admin`, `NODRA_ADMIN_PASSWORD` falls back to `NODRA_
 
 `GET /auth/oidc/login` — redirects to the configured IdP's authorization endpoint. `503` if OIDC isn't configured (`NODRA_OIDC_ISSUER_URL` + `NODRA_OIDC_CLIENT_ID`).
 
-`GET /auth/oidc/callback` — completes the flow: verifies the ID token (RS256 only), resolves the caller's role from `NODRA_OIDC_GROUPS_CLAIM` against `NODRA_OIDC_ADMIN_GROUP`/`NODRA_OIDC_VIEWER_GROUP`, and redirects to `/#oidc_token=<token>&role=<role>` with the SAME static admin/viewer bearer `/auth/login` already issues. `403` if no configured group matched. This is a third way to obtain the existing two roles — not a user directory, not multi-tenant orgs.
+`GET /auth/oidc/callback` — completes the flow: verifies the ID token (RS256 only), resolves the caller's role from `NODRA_OIDC_GROUPS_CLAIM` against `NODRA_OIDC_ADMIN_GROUP`/`NODRA_OIDC_VIEWER_GROUP`, and redirects to `/#oidc_token=<token>&role=<role>` with a minted console session token, like `/auth/login`. `403` if no configured group matched. This is a third way to obtain the existing two roles — not a user directory, not multi-tenant orgs.
 
 ## Edge ingress
 
