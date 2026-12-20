@@ -24,7 +24,7 @@ control plane.
 
 **Verdict:** file mode is **production-capable** as a tested single-replica deployment when TLS + spool policy are set
 per this runbook and the ops checklist is signed on the target host. PostgreSQL shares fleet state and lets delivery workers claim concurrently; that is not a full HA claim. Lab
-reference host already runs HTTPS `:18447`. Use [values-production.yaml](../charts/nodra/values-production.yaml) for a single-replica Postgres install ([DEPLOYMENT.md](DEPLOYMENT.md)).
+reference host already runs HTTPS `:18447`. Use [values-production.yaml](https://github.com/zyvorai/nodra/blob/main/charts/nodra/values-production.yaml) for a single-replica Postgres install ([DEPLOYMENT.md](DEPLOYMENT.md)).
 
 ## Preconditions
 

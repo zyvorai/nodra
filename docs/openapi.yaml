@@ -318,6 +318,67 @@ paths:
       summary: Abort a draft or running campaign (does not cancel in-flight device OTAs)
       parameters: [{name: id, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Campaign aborted}, '409': {description: Already terminal}}
+  /ota/campaigns/{id}/pause:
+    post:
+      security: [{bearer: []}]
+      summary: Pause a running OTA campaign (no further waves until resumed)
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Campaign paused}, '404': {description: Not found}, '409': {description: Invalid status}}
+  /ota/campaigns/{id}/resume:
+    post:
+      security: [{bearer: []}]
+      summary: Resume a paused OTA campaign
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Campaign resumed}, '404': {description: Not found}, '409': {description: Invalid status}}
+  /auth/refresh:
+    post:
+      security: [{bearer: []}]
+      summary: Exchange a session token for a fresh short-lived one
+      responses: {'200': {description: New session token and expires_at}, '401': {description: Invalid or expired session}}
+  /auth/logout:
+    post:
+      security: [{bearer: []}]
+      summary: Revoke the current session token
+      responses: {'200': {description: Session revoked}}
+  /events/batch:
+    post:
+      security: [{bearer: []}]
+      summary: Ingest several events in one call (per-event results, duplicates reported)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                events: {type: array, items: {$ref: '#/components/schemas/EventInput'}}
+      responses:
+        '202': {description: 'Accepted; body has accepted, duplicates and results'}
+        '400': {description: Invalid batch}
+  /roles:
+    get:
+      security: [{bearer: []}]
+      summary: List custom roles (admin)
+      responses: {'200': {description: Roles}}
+    post:
+      security: [{bearer: []}]
+      summary: Create a custom role (admin)
+      responses: {'201': {description: Role created}, '400': {description: Invalid role}}
+  /roles/{name}:
+    delete:
+      security: [{bearer: []}]
+      summary: Delete a custom role (admin)
+      parameters: [{name: name, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Role deleted}, '404': {description: Not found}}
+  /enrollment-token/rotate:
+    post:
+      security: [{bearer: []}]
+      summary: Rotate the device enrollment token (admin)
+      responses: {'200': {description: New enrollment token}}
+  /ztp/bootstrap:
+    post:
+      summary: Zero-touch bootstrap; a device presents its enrollment proof and receives its credentials
+      responses: {'201': {description: Device bootstrapped}, '400': {description: Invalid request}, '401': {description: Enrollment rejected}}
   /deployments:
     get:
       security: [{bearer: []}]
