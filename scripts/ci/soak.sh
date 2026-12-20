@@ -483,6 +483,15 @@ sampler_loop() {
 
 # --- WAN-loss loop: repeated stop/restart cycles for the whole soak duration ---
 
+# spool_items prints the edge spool depth from an agent healthz JSON document.
+spool_items() {
+  printf '%s' "$1" | python3 -c 'import json,sys
+try:
+    print(int((json.load(sys.stdin).get("spool") or {}).get("items", 0)))
+except Exception:
+    print(0)'
+}
+
 wan_loop() {
   local end=$((SECONDS + DURATION))
   while [ "$SECONDS" -lt "$end" ]; do
@@ -498,7 +507,18 @@ wan_loop() {
     cp_start
     time_to_ready=$(wait_ready "$READY_CEILING")
     outage_end=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    # delivery_catchup is about draining, not the instant of restore: poll (bounded)
+    # until the edge spool is back to its pre-outage depth, then record that.
     post_spool=$(agent_healthz_json)
+    local pre_items post_items waited=0
+    pre_items=$(spool_items "$pre_spool")
+    while [ "$waited" -lt "${NODRA_SOAK_CATCHUP:-30}" ]; do
+      post_items=$(spool_items "$post_spool")
+      [ "${post_items:-0}" -le "${pre_items:-0}" ] && break
+      sleep 2
+      waited=$((waited + 2))
+      post_spool=$(agent_healthz_json)
+    done
     CYCLES_RUN=$((CYCLES_RUN + 1))
     printf '{"cycle":%d,"outage_start":"%s","outage_end":"%s","time_to_ready_s":%s,"pre_outage_agent_healthz":%s,"post_restore_agent_healthz":%s}\n' \
       "$CYCLES_RUN" "$outage_start" "$outage_end" "$time_to_ready" "$pre_spool" "$post_spool" >>"$WAN_LOG"
