@@ -563,5 +563,7 @@ done
 
 log "soak duration elapsed, draining edge spool"
 sleep "${NODRA_SOAK_DRAIN:-15}"
+# The periodic sampler stops at DURATION; count what the drain persisted.
+take_sample
 log "tearing down"
 # cleanup() runs via the EXIT trap.
