@@ -7,139 +7,179 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#f5f5f7" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <title>Nodra — Edge runtime</title>
   <meta name="description" content="Nodra keeps sites moving when the cloud doesn't. Source-available edge runtime, local MQTT, offline queues, device twins and fleet control." />
   <link rel="icon" type="image/svg+xml" href="/assets/zyvor-mark.svg" />
-  <link rel="stylesheet" href="/assets/app.css?v=3" />
-  <link rel="stylesheet" href="/assets/login.css?v=3" />
+  <script src="/assets/theme.js?v=4"></script>
+  <link rel="stylesheet" href="/assets/app.css?v=4" />
+  <link rel="stylesheet" href="/assets/login.css?v=4" />
 </head>
 <body class="login-locked">
-  <!-- Kryton-style Apple Store chapter login -->
+  <!-- Icon sprite: monochrome (currentColor) status and UI icons. Referenced with <use href="#i-…">. -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-ok" viewBox="0 0 20 20"><title>OK</title><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.4 10.3l2.4 2.4 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 20 20"><title>Warning</title><path d="M10 2.8l7.4 13a.9.9 0 0 1-.8 1.4H3.4a.9.9 0 0 1-.8-1.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 8v3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-err" viewBox="0 0 20 20"><title>Error</title><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-off" viewBox="0 0 20 20"><title>Offline</title><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.6 2.4"/><path d="M6.8 10h6.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 20 20"><title>Syncing</title><path d="M16 8.2A6.3 6.3 0 0 0 4.4 6.6M4 11.8a6.3 6.3 0 0 0 11.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.2 3.4v3.5h3.5M15.8 16.6v-3.5h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><title>Search</title><circle cx="8.6" cy="8.6" r="5.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 20 20"><title>Light theme</title><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 20 20"><title>Dark theme</title><path d="M16.2 12.2A6.6 6.6 0 0 1 7.8 3.8a6.6 6.6 0 1 0 8.4 8.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 20 20"><title>System theme</title><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></symbol>
+    <symbol id="i-sites" viewBox="0 0 20 20"><title>Sites</title><path d="M10 17.2s5.6-4.8 5.6-9A5.6 5.6 0 0 0 4.4 8.2c0 4.2 5.6 9 5.6 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="8.2" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-online" viewBox="0 0 20 20"><title>Online</title><path d="M3.2 8.4a10 10 0 0 1 13.6 0M5.8 11.2a6.2 6.2 0 0 1 8.4 0M8.3 14a2.5 2.5 0 0 1 3.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="16.4" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 20 20"><title>Queue</title><ellipse cx="10" cy="5" rx="6" ry="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 5v10c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4V5M4 10c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-dlq" viewBox="0 0 20 20"><title>Dead letters</title><path d="M3 11l2.2-6.2h9.6L17 11v4.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 11h4.2l1 2h3.6l1-2H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 20 20"><title>Alerts</title><path d="M5 14.5V9a5 5 0 0 1 10 0v5.5l1.4 1.4H3.6zM8.4 17.6a1.8 1.8 0 0 0 3.2 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 20 20"><title>Sort</title><path d="M6 8l4-4 4 4M6 12l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
   <div id="loginGate" class="auth-backdrop login-page login-store-page open" data-testid="login-page" aria-hidden="false">
-    <nav class="login-localnav" aria-label="Login chapters">
-      <a href="#login-product" data-login-chapter="login-product">Product</a>
-      <a href="#login-edge" data-login-chapter="login-edge">This edge</a>
-      <a href="#login-sign-in" data-login-chapter="login-sign-in">Sign in</a>
+    <header class="login-top">
+      <a class="login-brand" href="https://zyvor.dev" target="_blank" rel="noopener noreferrer">
+        <img class="login-mark brand-logo" src="/assets/zyvor-mark.svg" alt="Zyvor" width="28" height="28">
+        <span><span class="brand-zyvor">zyvor</span> Nodra</span>
+      </a>
       <span class="login-localnav-host" id="loginNavHost"></span>
-    </nav>
+      <div class="theme-toggle" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-set="light" aria-pressed="false" title="Light"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span class="sr">Light</span></button>
+        <button type="button" data-theme-set="dark" aria-pressed="false" title="Dark"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr">Dark</span></button>
+        <button type="button" data-theme-set="system" aria-pressed="true" title="System"><svg class="ico" aria-hidden="true"><use href="#i-auto"/></svg><span class="sr">System</span></button>
+      </div>
+    </header>
+
     <main class="login-store-scroll" aria-label="Sign in to Nodra">
-      <section id="login-product" class="login-chapter login-chapter-hero" data-tone="zyvor" aria-label="Nodra">
-        <div class="login-chapter-inner">
-          <a class="login-mark-link" href="https://zyvor.dev" target="_blank" rel="noopener noreferrer" title="Zyvor">
-            <img class="login-mark brand-logo" src="/assets/zyvor-mark.svg" alt="Zyvor" width="56" height="56">
-          </a>
+      <div class="login-grid">
+        <section id="login-product" class="login-hero" aria-label="Nodra">
           <p class="login-wordmark">Nodra</p>
-          <p class="login-byline">by Zyvor</p>
           <h1 class="login-hero-title">Cloud optional.<br>Edge operational.</h1>
-          <p class="login-tagline">Nodra is Zyvor’s edge runtime — local MQTT, durable queues, device twins, and fleet control when the WAN disappears.</p>
-          <p class="login-tagline login-tagline-soft">Confirm this control plane, then sign in to open the console.</p>
+          <p class="login-tagline">Nodra is Zyvor’s edge runtime: local MQTT, durable queues, device twins and fleet control when the WAN disappears.</p>
           <div class="login-pill-row">
             <span class="login-pill" data-tone="sky"><span class="login-pill-dot" aria-hidden="true"></span>mqtt</span>
             <span class="login-pill" data-tone="violet"><span class="login-pill-dot" aria-hidden="true"></span>twins</span>
             <span class="login-pill" data-tone="emerald"><span class="login-pill-dot" aria-hidden="true"></span>offline</span>
             <span class="login-pill" data-tone="amber"><span class="login-pill-dot" aria-hidden="true"></span>a–z sim</span>
           </div>
-          <div class="login-cta">
-            <button type="button" class="login-cta-primary" data-login-chapter="login-edge">This edge</button>
-            <button type="button" class="login-cta-secondary" data-login-chapter="login-sign-in">Sign in</button>
+          <div class="art login-art">
+            <img class="art-l" src="/assets/art-hero-light.svg" alt="" width="640" height="460">
+            <img class="art-d" src="/assets/art-hero-dark.svg" alt="" width="640" height="460">
           </div>
-          <p class="login-chapter-note">Username + password · session storage for this tab</p>
-        </div>
-      </section>
+        </section>
 
-      <section id="login-edge" class="login-chapter login-chapter-destination" aria-label="This edge">
-        <div class="login-chapter-inner">
-          <p class="login-chapter-kicker">This edge</p>
-          <h2 class="login-dest-title" id="loginDestHost">localhost.</h2>
-          <p class="login-tagline">You are connecting to <strong style="color:#fff;font-weight:600">Nodra</strong> on this host — Zyvor’s edge control plane for this lab or cluster, not a public cloud console.</p>
-          <ul class="login-dest-facts">
-            <li class="login-dest-fact"><span class="login-dest-fact-label">Product</span><span class="login-dest-fact-value is-display">Nodra</span></li>
-            <li class="login-dest-fact"><span class="login-dest-fact-label">Host</span><span class="login-dest-fact-value" id="loginFactHost">—</span></li>
-            <li class="login-dest-fact"><span class="login-dest-fact-label">Port</span><span class="login-dest-fact-value" id="loginFactPort">—</span></li>
-            <li class="login-dest-fact"><span class="login-dest-fact-label">Origin</span><span class="login-dest-fact-value" id="loginFactOrigin">—</span></li>
-            <li class="login-dest-fact"><span class="login-dest-fact-label">Ready</span><span class="login-dest-fact-value" id="loginFactReady">—</span></li>
-            <li class="login-dest-fact"><span class="login-dest-fact-label">Version</span><span class="login-dest-fact-value" id="loginFactVersion">—</span></li>
-          </ul>
-          <div class="login-cta">
-            <button type="button" class="login-cta-primary" data-login-chapter="login-sign-in">Continue to sign in</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="login-sign-in" class="login-chapter login-chapter-sign-in" aria-label="Credentials">
-        <div class="login-chapter-inner login-sign-in-inner">
-          <img class="login-mark-sm" src="/assets/zyvor-mark.svg" alt="" width="36" height="36">
-          <p class="login-sign-in-context">Signing in to <strong>Nodra</strong> on <span class="login-apple-host" id="loginSignHost">localhost</span></p>
-          <p class="login-form-heading">Sign in to Nodra</p>
-          <p class="login-sign-in-blurb">Open the edge fleet console — sites, devices, streams, apps, dead letters, and live A–Z simulation logs.</p>
+        <section id="login-sign-in" class="login-panel" aria-label="Credentials">
           <div class="login-card" id="loginCard">
+            <img class="login-mark-sm" src="/assets/zyvor-mark.svg" alt="" width="40" height="40">
+            <h2 class="login-form-heading">Sign in to Nodra</h2>
+            <p class="login-sign-in-context">Control plane on <span class="login-apple-host" id="loginSignHost">localhost</span></p>
             <form id="loginForm" class="login-apple-step" autocomplete="on">
-              <label for="loginUser" class="login-dest-fact-label" style="color:hsl(240 3% 46%);margin-bottom:.5rem;display:block">Username</label>
-              <input id="loginUser" class="login-input" name="username" type="text" autocomplete="username" required placeholder="admin" style="padding-left:1rem;margin-bottom:1rem">
-              <label for="loginPass" class="login-dest-fact-label" style="color:hsl(240 3% 46%);margin-bottom:.5rem;display:block">Password</label>
-              <input id="loginPass" class="login-input" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" style="padding-left:1rem">
-              <p class="login-err" id="loginErr" hidden style="color:#d70015;font-size:13px;margin:10px 0 0;min-height:1.2em"></p>
+              <label for="loginUser" class="field-label">Username</label>
+              <input id="loginUser" class="login-input" name="username" type="text" autocomplete="username" required placeholder="admin">
+              <label for="loginPass" class="field-label">Password</label>
+              <input id="loginPass" class="login-input" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+              <p class="login-err" id="loginErr" role="alert" hidden></p>
               <button class="login-btn-primary" type="submit" id="loginBtn">Sign in to Nodra</button>
             </form>
-            <a id="oidcLoginLink" href="/api/v1/auth/oidc/login" class="login-security-note" style="display:block;text-align:center;margin-top:.75rem">Sign in with SSO</a>
-            <p class="login-security-note">Credentials stay in session storage for this browser tab only.</p>
+            <a id="oidcLoginLink" href="/api/v1/auth/oidc/login" class="login-secondary-link">Sign in with SSO</a>
+            <a id="demoLink" href="?demo=1" class="login-secondary-link">Explore with demo data</a>
+            <p class="login-security-note">Credentials stay in session storage for this browser tab only. Demo data never contacts the control plane.</p>
           </div>
+
+          <dl class="login-facts" aria-label="This edge">
+            <div><dt>Edge</dt><dd id="loginDestHost">localhost.</dd></div>
+            <div><dt>Host</dt><dd id="loginFactHost">—</dd></div>
+            <div><dt>Port</dt><dd id="loginFactPort">—</dd></div>
+            <div><dt>Origin</dt><dd id="loginFactOrigin">—</dd></div>
+            <div><dt>Ready</dt><dd id="loginFactReady">—</dd></div>
+            <div><dt>Version</dt><dd id="loginFactVersion">—</dd></div>
+          </dl>
           <p class="login-hint">Lab default: <span class="login-apple-host">admin</span> / admin token from deploy (<span class="login-apple-host">nodra-lab-admin</span>).</p>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
     <p class="login-footer">Nodra by <a href="https://zyvor.dev" target="_blank" rel="noopener noreferrer">Zyvor</a> · Zyvor Production Licence · zyvor.dev</p>
   </div>
 
   <div id="appShell" class="app-shell" hidden>
-  <div class="ambient a1"></div><div class="ambient a2"></div>
+  <div id="demoBar" class="demo-bar" role="status" hidden><span class="demo-badge">DEMO</span><span>Fixture data generated in this browser. Nothing is read from or sent to a control plane.</span><button id="demoExit" class="link-btn" type="button">Exit demo</button></div>
   <header class="nav shell">
     <a class="brand" href="https://zyvor.dev" target="_blank" rel="noopener" aria-label="Zyvor home">
       <svg class="brand-mark" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2h14L6.6 16H16" fill="none" stroke="#ff5a15" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
       <span><span class="brand-zyvor">zyvor</span> Nodra</span>
     </a>
-    <nav id="navTabs">
-      <button data-tab="overview" class="active">Overview</button><button data-tab="sites">Sites</button><button data-tab="devices">Devices</button><button data-tab="streams">Streams</button><button data-tab="apps">Apps</button><button data-tab="dlq">Dead letters</button><button data-tab="logs">Logs</button>
+    <div class="search" role="search">
+      <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="globalSearch" type="search" placeholder="Search everything" aria-label="Search sites, devices, routes, apps, dead letters and campaigns" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+      <kbd aria-hidden="true">/</kbd>
+      <ul id="searchResults" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+    </div>
+    <div class="nav-tools">
+      <label id="demoSwitchWrap" class="switch" hidden><input id="demoSwitch" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">Demo data</span></label>
+      <div class="theme-toggle" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-set="light" aria-pressed="false" title="Light"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span class="sr">Light</span></button>
+        <button type="button" data-theme-set="dark" aria-pressed="false" title="Dark"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr">Dark</span></button>
+        <button type="button" data-theme-set="system" aria-pressed="true" title="System"><svg class="ico" aria-hidden="true"><use href="#i-auto"/></svg><span class="sr">System</span></button>
+      </div>
+      <span id="roleChip" class="chip" title="Session role">Admin</span>
+      <button id="signOutBtn" class="ghost" type="button">Sign out</button>
+    </div>
+    <nav id="navTabs" aria-label="Console sections">
+      <button type="button" data-tab="overview" class="active">Overview</button><button type="button" data-tab="sites">Sites</button><button type="button" data-tab="devices">Devices</button><button type="button" data-tab="fleet">Fleet</button><button type="button" data-tab="streams">Streams</button><button type="button" data-tab="apps">Apps</button><button type="button" data-tab="wal">WAL</button><button type="button" data-tab="dlq">Dead letters</button><button type="button" data-tab="logs">Logs</button>
     </nav>
-    <button id="signOutBtn" class="ghost" type="button">Sign out</button>
-    <span id="roleChip" class="chip" title="Session role">Admin</span>
   </header>
 
-  <main class="shell workspace">
+  <main class="shell workspace" id="main">
     <section class="hero" data-page="overview">
       <div class="eyebrow"><span></span> EDGE RUNTIME · ZYVOR PRODUCTION LICENCE</div>
       <h1>Cloud optional.<br><b>Edge operational.</b></h1>
-      <p>Run local MQTT, route data, reconcile applications, synchronize device twins, and preserve events through unreliable networks — without a SaaS dependency.</p>
-      <div class="hero-actions"><button id="refreshBtn" class="primary">Refresh fleet</button><a class="link" href="/api/v1/version">API status ↗</a></div>
-      <div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p>Run local MQTT, route data, reconcile applications, synchronize device twins, and preserve events through unreliable networks, without a SaaS dependency.</p>
+      <div class="hero-actions"><button id="refreshBtn" class="primary" type="button">Refresh fleet</button><a class="link" href="/api/v1/version">API status ↗</a><button id="tourBtn" class="link-btn" type="button">Take the tour</button></div>
 
       <div class="stat-grid">
-        <article><small>Sites</small><strong id="sitesCount">—</strong><span id="siteHint">connect to load</span></article>
-        <article><small>Online now</small><strong id="onlineCount">—</strong><span>90-second heartbeat window</span></article>
-        <article><small>Cloud queue</small><strong id="queueCount">—</strong><span id="queueBytes">durable delivery WAL</span></article>
-        <article><small>Dead letters</small><strong id="dlqCount">—</strong><span>inspectable and replayable</span></article>
+        <article><svg class="ico stat-ico" aria-hidden="true"><use href="#i-sites"/></svg><small>Sites</small><strong id="sitesCount">—</strong><span id="siteHint">connect to load</span></article>
+        <article><svg class="ico stat-ico" aria-hidden="true"><use href="#i-online"/></svg><small>Online now</small><strong id="onlineCount">—</strong><span>90-second heartbeat window</span></article>
+        <article><svg class="ico stat-ico" aria-hidden="true"><use href="#i-queue"/></svg><small>Cloud queue</small><strong id="queueCount">—</strong><span id="queueBytes">durable delivery WAL</span></article>
+        <article><svg class="ico stat-ico" aria-hidden="true"><use href="#i-dlq"/></svg><small>Dead letters</small><strong id="dlqCount">—</strong><span>inspectable and replayable</span></article>
       </div>
 
       <div class="feature-grid">
         <article class="feature-card dark terminal-card">
-          <div class="terminal-top"><div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div><span>Terminal — live simulation</span><span class="terminal-live" aria-hidden="true"></span></div>
-          <pre id="liveLogPreview" class="terminal-body terminal-scroll" aria-live="polite"><span class="muted">Waiting for A–Z simulation activity…</span></pre>
+          <div class="terminal-top"><div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div><span>Live simulation</span><span class="terminal-live" aria-hidden="true"></span></div>
+          <pre id="liveLogPreview" class="terminal-body terminal-scroll" aria-live="polite" tabindex="0"><span class="muted">Waiting for A–Z simulation activity…</span></pre>
         </article>
-        <article class="feature-card topology-card"><span class="feature-tag">ONE FABRIC</span><h2>Every edge path.<br>Visible.</h2><div class="topology"><div class="node source">Sensors<small>MQTT / HTTP</small></div><div class="beam"></div><div class="node core">Nodra<small>local runtime</small></div><div class="branches"><span></span><span></span><span></span></div><div class="targets"><div>MES</div><div>AI</div><div>Cloud</div></div></div></article>
+        <article class="feature-card topology-card"><span class="feature-tag">ONE FABRIC</span><h2>Every edge path.<br>Visible.</h2>
+          <div class="art topology-art">
+            <img class="art-l" src="/assets/art-topology-light.svg" alt="Sensors feed the Nodra runtime, which routes to MES, AI and cloud targets" width="600" height="260">
+            <img class="art-d" src="/assets/art-topology-dark.svg" alt="Sensors feed the Nodra runtime, which routes to MES, AI and cloud targets" width="600" height="260">
+          </div>
+        </article>
       </div>
     </section>
 
     <section class="page" data-page="sites" hidden><div class="page-head"><div><div class="eyebrow">FLEET</div><h2>Sites</h2><p>Heartbeat health, runtime version, queue pressure and certificate identity for every edge location.</p></div><span id="fleetState" class="chip">Disconnected</span></div><div id="sitesTable" class="table-card"></div></section>
-    <section class="page" data-page="devices" hidden><div class="page-head"><div><div class="eyebrow">DEVICE STATE</div><h2>Devices & twins</h2><p>Desired versus reported state, synchronized without coupling the device protocol to the cloud.</p></div></div><div class="split"><div><h3>Devices</h3><div id="devicesTable" class="table-card"></div></div><div><h3>Twins</h3><div id="twinsTable" class="table-card"></div></div></div></section>
+    <section class="page" data-page="devices" hidden><div class="page-head"><div><div class="eyebrow">DEVICE STATE</div><h2>Devices &amp; twins</h2><p>Desired versus reported state, synchronized without coupling the device protocol to the cloud.</p></div></div><div class="split"><div><h3>Devices</h3><div id="devicesTable" class="table-card"></div></div><div><h3>Twins</h3><div id="twinsTable" class="table-card"></div></div></div></section>
+
+    <section class="page" data-page="fleet" hidden>
+      <div class="page-head"><div><div class="eyebrow">FLEET CONTROL</div><h2>Fleet</h2><p>Site health at a glance, runtime version spread, and staged OTA campaigns with their canary waves.</p></div></div>
+      <div id="fleetTiles" class="tile-row"></div>
+      <div class="split">
+        <div><h3>Site health</h3><div id="fleetGrid" class="site-grid"></div></div>
+        <div><h3>Version spread</h3><div id="versionBars" class="table-card pad"></div></div>
+      </div>
+      <div class="page-head compact"><div><div class="eyebrow">ROLLOUTS</div><h3>OTA campaigns</h3></div></div>
+      <div id="otaTable" class="table-card"></div>
+    </section>
+
     <section class="page" data-page="streams" hidden>
       <div class="page-head"><div><div class="eyebrow">DATA PLANE</div><h2>Streams</h2><p>MQTT-style topic filters to durable HTTP destinations, plus local agent routes that continue offline.</p></div>
         <button id="seedRouteBtn" class="ghost" data-admin-only type="button">Create demo route</button>
       </div>
       <form id="routeForm" class="inline-form" data-admin-only>
-        <input id="routeName" required placeholder="Route name" />
-        <input id="routeTopic" required placeholder="Topic filter e.g. factory/+/telemetry" />
-        <input id="routeTarget" required placeholder="https://destination.example/events" />
+        <input id="routeName" required placeholder="Route name" aria-label="Route name" />
+        <input id="routeTopic" required placeholder="Topic filter e.g. factory/+/telemetry" aria-label="Topic filter" />
+        <input id="routeTarget" required placeholder="https://destination.example/events" aria-label="Destination URL" />
         <button class="primary" type="submit">Add route</button>
       </form>
       <div id="routesTable" class="table-card"></div>
@@ -147,43 +187,72 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
     <section class="page" data-page="apps" hidden>
       <div class="page-head"><div><div class="eyebrow">EDGE APPS</div><h2>Applications</h2><p>Desired-state container reconciliation at remote sites, with health flowing back to the control plane.</p></div></div>
       <form id="depForm" class="inline-form" data-admin-only>
-        <input id="depSite" required placeholder="Site ID" />
-        <input id="depName" required placeholder="App name" />
-        <input id="depVersion" required placeholder="Version" />
-        <input id="depImage" required placeholder="ghcr.io/org/app:tag" />
-        <select id="depDesired"><option value="running">running</option><option value="stopped">stopped</option></select>
+        <input id="depSite" required placeholder="Site ID" aria-label="Site ID" />
+        <input id="depName" required placeholder="App name" aria-label="App name" />
+        <input id="depVersion" required placeholder="Version" aria-label="Version" />
+        <input id="depImage" required placeholder="ghcr.io/org/app:tag" aria-label="Image" />
+        <select id="depDesired" aria-label="Desired state"><option value="running">running</option><option value="stopped">stopped</option></select>
         <button class="primary" type="submit">Deploy</button>
       </form>
       <div id="deploymentsTable" class="table-card"></div>
       <div class="section-gap"></div>
       <div class="page-head compact"><div><div class="eyebrow">ATTENTION</div><h3>Open alerts</h3></div></div>
-      <div class="terminal-card"><div class="terminal-top"><div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div><span>Terminal — alerts</span><span></span></div><div id="alertsTable" class="table-card terminal"></div></div>
+      <div id="alertsTable" class="table-card"></div>
     </section>
-    <section class="page" data-page="dlq" hidden><div class="page-head"><div><div class="eyebrow">RECOVERY</div><h2>Dead letters</h2><p>Failed deliveries are retained with their payload and retry history. Replay them when the destination is healthy.</p></div></div><div class="terminal-card"><div class="terminal-top"><div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div><span>Terminal — dead letters</span><span></span></div><div id="dlqTable" class="table-card terminal"></div></div></section>
+
+    <section class="page" data-page="wal" hidden>
+      <div class="page-head"><div><div class="eyebrow">STORE AND FORWARD</div><h2>WAL</h2><p>The durable delivery queue at the control plane and the spool at each edge site: how much is waiting, how fast it grows, and when it would fill.</p></div></div>
+      <div id="walTiles" class="tile-row"></div>
+      <div class="split wide-left">
+        <div><h3>Control-plane backlog</h3><div class="table-card pad"><div id="walSpark" class="spark" role="img" aria-label="Pending deliveries since this page was opened"></div><p class="note" id="walNote">Aggregate only: the API reports pending count and bytes, not individual queued deliveries.</p></div></div>
+        <div><h3>Failed deliveries</h3><div class="table-card pad"><p class="note">Deliveries that exhausted their retries are parked as dead letters. Inspect, replay or delete them there.</p><button id="walToDlq" class="ghost" type="button">Open dead letters</button></div></div>
+      </div>
+      <div class="page-head compact"><div><div class="eyebrow">EDGE SPOOLS</div><h3>Per-site spool</h3></div></div>
+      <div id="walTable" class="table-card"></div>
+    </section>
+
+    <section class="page" data-page="dlq" hidden><div class="page-head"><div><div class="eyebrow">RECOVERY</div><h2>Dead letters</h2><p>Failed deliveries are retained with their payload and retry history. Inspect them, then replay when the destination is healthy.</p></div></div><div id="dlqTable" class="table-card"></div></section>
     <section class="page" data-page="logs" hidden>
       <div class="page-head">
         <div>
           <div class="eyebrow">A–Z SIMULATION</div>
           <h2>Logs</h2>
-          <p>Detailed live feed of what Nodra and the A–Z simulator are doing — enrollments, heartbeats, telemetry, twins, routes, and dead letters.</p>
+          <p>Detailed live feed of what Nodra and the A–Z simulator are doing: enrollments, heartbeats, telemetry, twins, routes, and dead letters.</p>
         </div>
         <button id="refreshLogsBtn" class="ghost" type="button">Refresh logs</button>
       </div>
       <div class="terminal-card log-terminal">
         <div class="terminal-top">
           <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
-          <span>Terminal — nodra activity · A→Z</span>
+          <span>nodra activity · A→Z</span>
           <span class="terminal-live" aria-hidden="true"></span>
         </div>
-        <pre id="activityLog" class="terminal-body terminal-scroll tall" aria-live="polite"></pre>
+        <pre id="activityLog" class="terminal-body terminal-scroll tall" aria-live="polite" tabindex="0"></pre>
       </div>
     </section>
   </main>
 
   <footer class="shell footer"><span>Nodra v0.2 · Zyvor Production Licence · Built by Zyvor</span><span>Run apps. Move data. Control the edge.</span></footer>
+
+  <div id="tour" class="tour" role="dialog" aria-modal="false" aria-labelledby="tourTitle" hidden>
+    <p class="tour-step" id="tourStep"></p>
+    <h3 id="tourTitle"></h3>
+    <p id="tourBody"></p>
+    <div class="tour-actions"><button id="tourSkip" class="link-btn" type="button">Skip tour</button><span class="grow"></span><button id="tourBack" class="ghost" type="button">Back</button><button id="tourNext" class="primary" type="button">Next</button></div>
+  </div>
   </div>
 
-  <div id="toast" class="toast"></div>
-  <script src="/assets/app.js?v=3"></script>
+  <dialog id="inspectDlg" aria-labelledby="inspectTitle">
+    <div class="dlg-body">
+      <h3 id="inspectTitle">Dead letter</h3>
+      <dl id="inspectMeta" class="kv"></dl>
+      <p class="field-label">Payload</p>
+      <pre id="inspectBody" class="code" tabindex="0"></pre>
+      <div class="dialog-actions"><button id="inspectClose" class="primary" type="button">Close</button></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js?v=4"></script>
 </body>
 </html>

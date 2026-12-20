@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>Empty OTA campaign list: staged rollout waves</title>
+<ellipse cx="160" cy="176" rx="110" ry="14" fill="#17406b" fill-opacity=".6"/>
+<rect x="112" y="44" width="96" height="124" rx="22" fill="#1c1c1e" fill-opacity="1" stroke="#f5f5f7" stroke-opacity=".18" stroke-width="2"/>
+<rect x="124" y="58" width="72" height="84" rx="12" fill="#0f2842"/>
+<path d="M160 120 v-46 m-16 16 l16 -16 16 16" stroke="#2997ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="160" cy="154" r="4" fill="#17406b"/>
+<circle cx="44" cy="108" r="5" fill="#17406b"/>
+<circle cx="68" cy="108" r="7" fill="#2997ff"/>
+<circle cx="252" cy="108" r="7" fill="#2997ff"/>
+<circle cx="276" cy="108" r="5" fill="#17406b"/>
+<path d="M80 108 h20 M220 108 h20" stroke="#2997ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/>
+</svg>

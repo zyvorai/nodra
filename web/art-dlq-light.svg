@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>Empty dead-letter tray: nothing failed</title>
+<ellipse cx="160" cy="176" rx="110" ry="14" fill="#cfe4fc" fill-opacity=".6"/>
+<path d="M62 112 h52 l10 18 h72 l10 -18 h52 v46 a14 14 0 0 1 -14 14 h-168 a14 14 0 0 1 -14 -14z" fill="#cfe4fc" stroke="#1d1d1f" stroke-opacity=".18" stroke-width="2"/>
+<rect x="96" y="54" width="128" height="84" rx="14" fill="#ffffff" fill-opacity="1" stroke="#1d1d1f" stroke-opacity=".18" stroke-width="2"/>
+<path d="M104 66 l56 40 l56 -40" stroke="#0071e3" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="224" cy="62" r="16" fill="#0071e3"/><path d="M224 55 v9" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/><circle cx="224" cy="70" r="2.2" fill="#ffffff"/>
+</svg>

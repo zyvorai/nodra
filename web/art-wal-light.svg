@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>Durable queue stack with a replay arrow</title>
+<ellipse cx="160" cy="176" rx="110" ry="14" fill="#cfe4fc" fill-opacity=".6"/>
+<g><path d="M94 127 v38 a66.0 9 0 0 0 132 0 v-38z" fill="#cfe4fc" stroke="#1d1d1f" stroke-opacity=".22" stroke-width="2"/><ellipse cx="160.0" cy="127" rx="66.0" ry="9" fill="#e8f1fd" stroke="#1d1d1f" stroke-opacity=".22" stroke-width="2"/></g>
+<g><path d="M94 93 v38 a66.0 9 0 0 0 132 0 v-38z" fill="#cfe4fc" stroke="#1d1d1f" stroke-opacity=".22" stroke-width="2"/><ellipse cx="160.0" cy="93" rx="66.0" ry="9" fill="#e8f1fd" stroke="#1d1d1f" stroke-opacity=".22" stroke-width="2"/></g>
+<g><path d="M94 59 v38 a66.0 9 0 0 0 132 0 v-38z" fill="#0071e3" stroke="#1d1d1f" stroke-opacity=".22" stroke-width="2"/><ellipse cx="160.0" cy="59" rx="66.0" ry="9" fill="#e8f1fd" stroke="#1d1d1f" stroke-opacity=".22" stroke-width="2"/></g>
+<path d="M244 100 a30 30 0 1 1 -8 -20" stroke="#0071e3" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M233 70 l8 12 l-14 3z" fill="#0071e3"/>
+</svg>
