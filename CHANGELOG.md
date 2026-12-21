@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Console: destructive actions (revoke site, delete route, application or dead letter, abort campaign) use an in-page confirmation dialog that names the item and says what happens, instead of the browser prompt.
+- Console: dead letters can be selected (per row or select-all) and replayed or deleted in bulk; the result toast reports how many succeeded and how many failed.
+- Console: a header indicator shows "Live · updated Ns ago" and turns amber (stale, hidden tab) or red (connection lost) so a dead connection is no longer silent. Repeated failures no longer toast every five seconds, and returning to the tab refreshes at once.
+- Console: the demo banner no longer pushes the page down after load.
+
 ## 0.2.1 — Industrial transports + production scaffolding
 
 - Add Modbus RTU transport to the existing Modbus connector (TCP remains the default).
