@@ -221,10 +221,11 @@ function E(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=
 const SVGNS='http://www.w3.org/2000/svg';
 function icon(id,cls='ico'){const s=document.createElementNS(SVGNS,'svg');s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');const u=document.createElementNS(SVGNS,'use');u.setAttribute('href','#'+id);s.append(u);return s}
 function artEl(name,alt=''){const w=E('div','art');['light','dark'].forEach(m=>{const i=document.createElement('img');i.className=m==='light'?'art-l':'art-d';i.src=`/assets/art-${name}-${m}.svg`;i.alt=alt;i.width=320;i.height=200;w.append(i)});return w}
-function emptyState(host,title,hint,art='generic'){
+function emptyState(host,title,hint,art='generic',action=null){
   const d=E('div','empty');
   d.append(artEl(art),E('b','',title));
   if(hint)d.append(E('span','hint',hint));
+  if(action&&isAdmin()){const b=E('button','primary',action[0]);b.type='button';b.onclick=action[1];d.append(b)}
   host.replaceChildren(d);
   return d;
 }
@@ -255,6 +256,7 @@ function actionCell(actions){
   return wrap;
 }
 function cellMain(a,b){const w=E('div','cell-main');w.append(E('b','',a||'—'));if(b)w.append(E('small','',b));return w}
+function focusField(sel){const f=$(sel);if(!f)return;f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true})}
 function confirmDialog({title,body='',label='Confirm',danger=false}){
   const dlg=$('#confirmDlg'),ok=$('#confirmOk'),cancel=$('#confirmCancel');
   $('#confirmTitle').textContent=title;$('#confirmBody').textContent=body;
@@ -331,7 +333,7 @@ function renderTable(key){
   const s=tstate(key);
   const all=spec.items();
   tb.el.hidden=all.length===0;
-  if(!all.length){const e=spec.empty;emptyState(host,e[0],e[1],e[2]);return}
+  if(!all.length){const e=spec.empty;emptyState(host,e[0],e[1],e[2],e[3]);return}
   // controls
   const statuses=[...new Set(all.map(v=>String(spec.status?spec.status(v):'')).filter(Boolean))].sort();
   tb.st.hidden=!spec.status||statuses.length<2;
@@ -465,7 +467,7 @@ defineTable('twins',{host:'#twinsTable',label:'twins',items:()=>D.twins,empty:['
     let desired;try{desired=JSON.parse(raw)}catch{toast('Invalid JSON');return}
     mutate(()=>api(`/api/v1/twins/${encodeURIComponent(v.device_id)}/desired`,{method:'PUT',body:JSON.stringify({desired})}),'Desired state updated','Update failed');
   }}]});
-defineTable('routes',{host:'#routesTable',label:'routes',items:()=>D.routes,empty:['No routes yet','Create a route to forward edge topics to a durable destination.','generic'],
+defineTable('routes',{host:'#routesTable',label:'routes',items:()=>D.routes,empty:['No routes yet','Create a route to forward edge topics to a durable destination.','generic',['Add a route',()=>focusField('#routeName')]],
   status:v=>v.enabled?'active':'paused',text:v=>`${v.name} ${v.topic} ${v.target_url} ${v.method||''}`,
   cols:[
     {id:'name',label:'Route',sort:v=>v.name||'',cell:v=>cellMain(v.name,v.topic)},
@@ -479,7 +481,7 @@ defineTable('routes',{host:'#routesTable',label:'routes',items:()=>D.routes,empt
   }}]});
 function routeHost(v){try{return new URL(v.target_url).host}catch{return'invalid'}}
 const depStatus=v=>v.status||v.actual_state||'unknown';
-defineTable('deployments',{host:'#deploymentsTable',label:'applications',items:()=>D.deployments,empty:['No edge applications deployed','Use the form above to deploy a container to a site.','generic'],
+defineTable('deployments',{host:'#deploymentsTable',label:'applications',items:()=>D.deployments,empty:['No edge applications deployed','Use the form above to deploy a container to a site.','generic',['Deploy an application',()=>focusField('#depSite')]],
   status:depStatus,text:v=>`${v.name} ${v.image} ${v.version} ${v.site_id} ${depStatus(v)}`,
   cols:[
     {id:'name',label:'App',sort:v=>v.name||'',cell:v=>cellMain(v.name,v.image)},
@@ -720,6 +722,13 @@ function paintLive(){
 setInterval(paintLive,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#appShell').hidden)refresh();paintLive()});
 
+function fillDepSites(){
+  const sel=$('#depSite');if(!sel)return;
+  const cur=sel.value;
+  const sites=D.sites.filter(s=>!s.revoked&&s.status!=='revoked');
+  sel.replaceChildren(...[['',sites.length?'Select a site':'No sites enrolled'],...sites.map(s=>[s.id,`${s.name||s.id} · ${s.id}`])].map(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;return o}));
+  sel.value=sites.some(s=>s.id===cur)?cur:'';
+}
 /* ---------- refresh ---------- */
 async function refresh(){
   if(!token&&!demo)return;
@@ -733,6 +742,7 @@ async function refresh(){
     D.overview=o||{};D.sites=asList(s);D.devices=asList(d);D.twins=asList(t);D.routes=asList(r);D.deployments=asList(p);D.alerts=asList(a);D.dlq=asList(q);D.ota=asList(ota);
     if(!demo)serverDemo=D.sites.some(x=>x.metadata&&(x.metadata.sim==='true'||x.metadata.demo==='true'));
     updateDemoUI();
+    fillDepSites();
     $('#sitesCount').textContent=o.sites;$('#onlineCount').textContent=o.online_sites;$('#queueCount').textContent=o.pending_deliveries;$('#dlqCount').textContent=o.dead_letters;$('#queueBytes').textContent=`${bytes(o.delivery_queue_bytes)} durable WAL`;$('#siteHint').textContent=`${o.devices} devices · ${o.twins} twins`;
     walHist.push(Number(o.pending_deliveries)||0);if(walHist.length>60)walHist.shift();
     ['sites','devices','twins','routes','deployments','alerts','dlq'].forEach(renderTable);
@@ -761,6 +771,8 @@ function page(name){
   $$('[data-page]').forEach(p=>p.hidden=p.dataset.page!==name);
   $$('#navTabs button').forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   history.replaceState(null,'',`${location.search}#${name}`);
+  const tab=$(`#navTabs [data-tab="${name}"]`);
+  document.title=name==='overview'||!tab?'Nodra — Edge runtime':`${tab.textContent.trim()} · Nodra`;
 }
 $$('#navTabs button').forEach(b=>b.onclick=()=>page(b.dataset.tab));
 $('#signOutBtn').onclick=()=>signOut(true);

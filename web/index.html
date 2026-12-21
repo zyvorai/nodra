@@ -14,7 +14,7 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
   <meta name="description" content="Nodra keeps sites moving when the cloud doesn't. Source-available edge runtime, local MQTT, offline queues, device twins and fleet control." />
   <link rel="icon" type="image/svg+xml" href="/assets/nodra-mark.svg" />
   <script src="/assets/theme.js?v=5"></script>
-  <link rel="stylesheet" href="/assets/app.css?v=5" />
+  <link rel="stylesheet" href="/assets/app.css?v=6" />
   <link rel="stylesheet" href="/assets/login.css?v=5" />
 </head>
 <body class="login-locked">
@@ -138,11 +138,11 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
       </div>
     </section>
 
-    <section class="page" data-page="sites" hidden><div class="page-head"><div><div class="eyebrow">FLEET</div><h2>Sites</h2><p>Heartbeat health, runtime version, queue pressure and certificate identity for every edge location.</p></div><span id="fleetState" class="chip">Disconnected</span></div><div id="sitesTable" class="table-card"></div></section>
-    <section class="page" data-page="devices" hidden><div class="page-head"><div><div class="eyebrow">DEVICE STATE</div><h2>Devices &amp; twins</h2><p>Desired versus reported state, synchronized without coupling the device protocol to the cloud.</p></div></div><div class="split"><div><h3>Devices</h3><div id="devicesTable" class="table-card"></div></div><div><h3>Twins</h3><div id="twinsTable" class="table-card"></div></div></div></section>
+    <section class="page" data-page="sites" hidden><div class="page-head"><div><div class="eyebrow">FLEET</div><h1>Sites</h1><p>Heartbeat health, runtime version, queue pressure and certificate identity for every edge location.</p></div><span id="fleetState" class="chip">Disconnected</span></div><div id="sitesTable" class="table-card"></div></section>
+    <section class="page" data-page="devices" hidden><div class="page-head"><div><div class="eyebrow">DEVICE STATE</div><h1>Devices &amp; twins</h1><p>Desired versus reported state, synchronized without coupling the device protocol to the cloud.</p></div></div><div class="split"><div><h3>Devices</h3><div id="devicesTable" class="table-card"></div></div><div><h3>Twins</h3><div id="twinsTable" class="table-card"></div></div></div></section>
 
     <section class="page" data-page="fleet" hidden>
-      <div class="page-head"><div><div class="eyebrow">FLEET CONTROL</div><h2>Fleet</h2><p>Site health at a glance, runtime version spread, and staged OTA campaigns with their canary waves.</p></div></div>
+      <div class="page-head"><div><div class="eyebrow">FLEET CONTROL</div><h1>Fleet</h1><p>Site health at a glance, runtime version spread, and staged OTA campaigns with their canary waves.</p></div></div>
       <div id="fleetTiles" class="tile-row"></div>
       <div class="split">
         <div><h3>Site health</h3><div id="fleetGrid" class="site-grid"></div></div>
@@ -153,25 +153,25 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
     </section>
 
     <section class="page" data-page="streams" hidden>
-      <div class="page-head"><div><div class="eyebrow">DATA PLANE</div><h2>Streams</h2><p>MQTT-style topic filters to durable HTTP destinations, plus local agent routes that continue offline.</p></div>
+      <div class="page-head"><div><div class="eyebrow">DATA PLANE</div><h1>Streams</h1><p>MQTT-style topic filters to durable HTTP destinations, plus local agent routes that continue offline.</p></div>
         <button id="seedRouteBtn" class="ghost" data-admin-only type="button">Create demo route</button>
       </div>
       <form id="routeForm" class="inline-form" data-admin-only>
-        <input id="routeName" required placeholder="Route name" aria-label="Route name" />
-        <input id="routeTopic" required placeholder="Topic filter e.g. factory/+/telemetry" aria-label="Topic filter" />
-        <input id="routeTarget" required placeholder="https://destination.example/events" aria-label="Destination URL" />
+        <label class="fld"><span>Route name</span><input id="routeName" required placeholder="e.g. Telemetry webhook" /></label>
+        <label class="fld"><span>Topic filter</span><input id="routeTopic" required placeholder="e.g. factory/+/telemetry" /></label>
+        <label class="fld"><span>Destination URL</span><input id="routeTarget" required placeholder="https://destination.example/events" /></label>
         <button class="primary" type="submit">Add route</button>
       </form>
       <div id="routesTable" class="table-card"></div>
     </section>
     <section class="page" data-page="apps" hidden>
-      <div class="page-head"><div><div class="eyebrow">EDGE APPS</div><h2>Applications</h2><p>Desired-state container reconciliation at remote sites, with health flowing back to the control plane.</p></div></div>
+      <div class="page-head"><div><div class="eyebrow">EDGE APPS</div><h1>Applications</h1><p>Desired-state container reconciliation at remote sites, with health flowing back to the control plane.</p></div></div>
       <form id="depForm" class="inline-form" data-admin-only>
-        <input id="depSite" required placeholder="Site ID" aria-label="Site ID" />
-        <input id="depName" required placeholder="App name" aria-label="App name" />
-        <input id="depVersion" required placeholder="Version" aria-label="Version" />
-        <input id="depImage" required placeholder="ghcr.io/org/app:tag" aria-label="Image" />
-        <select id="depDesired" aria-label="Desired state"><option value="running">running</option><option value="stopped">stopped</option></select>
+        <label class="fld"><span>Site</span><select id="depSite" required><option value="">Select a site</option></select></label>
+        <label class="fld"><span>App name</span><input id="depName" required placeholder="e.g. vision-qc" /></label>
+        <label class="fld"><span>Version</span><input id="depVersion" required placeholder="e.g. 1.4.2" /></label>
+        <label class="fld"><span>Image</span><input id="depImage" required placeholder="ghcr.io/org/app:tag" /></label>
+        <label class="fld"><span>Desired state</span><select id="depDesired"><option value="running">running</option><option value="stopped">stopped</option></select></label>
         <button class="primary" type="submit">Deploy</button>
       </form>
       <div id="deploymentsTable" class="table-card"></div>
@@ -181,7 +181,7 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
     </section>
 
     <section class="page" data-page="wal" hidden>
-      <div class="page-head"><div><div class="eyebrow">STORE AND FORWARD</div><h2>WAL</h2><p>The durable delivery queue at the control plane and the spool at each edge site: how much is waiting, how fast it grows, and when it would fill.</p></div></div>
+      <div class="page-head"><div><div class="eyebrow">STORE AND FORWARD</div><h1>WAL</h1><p>The durable delivery queue at the control plane and the spool at each edge site: how much is waiting, how fast it grows, and when it would fill.</p></div></div>
       <div id="walTiles" class="tile-row"></div>
       <div class="split wide-left">
         <div><h3>Control-plane backlog</h3><div class="table-card pad"><div id="walSpark" class="spark" role="img" aria-label="Pending deliveries since this page was opened"></div><p class="note" id="walNote">Aggregate only: the API reports pending count and bytes, not individual queued deliveries.</p></div></div>
@@ -191,12 +191,12 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
       <div id="walTable" class="table-card"></div>
     </section>
 
-    <section class="page" data-page="dlq" hidden><div class="page-head"><div><div class="eyebrow">RECOVERY</div><h2>Dead letters</h2><p>Failed deliveries are retained with their payload and retry history. Inspect them, then replay when the destination is healthy.</p></div></div><div id="dlqTable" class="table-card"></div></section>
+    <section class="page" data-page="dlq" hidden><div class="page-head"><div><div class="eyebrow">RECOVERY</div><h1>Dead letters</h1><p>Failed deliveries are retained with their payload and retry history. Inspect them, then replay when the destination is healthy.</p></div></div><div id="dlqTable" class="table-card"></div></section>
     <section class="page" data-page="logs" hidden>
       <div class="page-head">
         <div>
           <div class="eyebrow">A–Z SIMULATION</div>
-          <h2>Logs</h2>
+          <h1>Logs</h1>
           <p>Detailed live feed of what Nodra and the A–Z simulator are doing: enrollments, heartbeats, telemetry, twins, routes, and dead letters.</p>
         </div>
         <button id="refreshLogsBtn" class="ghost" type="button">Refresh logs</button>
@@ -239,6 +239,6 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="/assets/app.js?v=5"></script>
+  <script src="/assets/app.js?v=6"></script>
 </body>
 </html>
