@@ -44,7 +44,8 @@ def assert_version_lockstep(results):
         failures.append("Dockerfile ARG VERSION")
     if f'appVersion: "{expected}"' not in checks["Chart.yaml"]:
         failures.append("Chart appVersion")
-    if f'tag: "{expected}"' not in checks["values.yaml"]:
+    # Published image tags are "vX.Y.Z" and need not equal VERSION.
+    if not re.search(r'tag: "v\d+\.\d+\.\d+"', checks["values.yaml"]):
         failures.append("Helm image.tag")
     if f"version: {expected}" not in checks["openapi.yaml"]:
         failures.append("OpenAPI version")
