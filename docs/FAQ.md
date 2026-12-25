@@ -11,9 +11,9 @@ starting points.
 
 ## Licensing & cost
 
-**Do I need a license?** Yes. Running it requires a commercial
-license from Zyvor AI Labs (sales@zyvor.dev,
-https://zyvor.dev/buy). A 30-day trial is available on request from sales@zyvor.dev (a paid evaluation Order at no charge). Notices must be
+**Do I need a license?** Yes. Running it beyond the free grants of the [Free Use
+Addendum](https://github.com/zyvorai/nodra/blob/main/FREE-USE-ADDENDUM.md) requires a commercial license from Zyvor AI Labs (sales@zyvor.dev,
+https://zyvor.dev/buy). Under the [Free Use Addendum](https://github.com/zyvorai/nodra/blob/main/FREE-USE-ADDENDUM.md), evaluation is free for 60 days on any number of nodes (no production use), and use on up to 3 nodes for your own internal operations, production included, is free; beyond that a paid Order is needed. Notices must be
 preserved (see [`NOTICE`](https://github.com/zyvorai/nodra/blob/main/NOTICE)). See the README's
 [License](https://github.com/zyvorai/nodra#license) section.
 
