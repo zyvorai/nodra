@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/social/nodra-banner-dark.png">
-  <img src="docs/social/nodra-banner-light.png" width="840" alt="Nodra: the WAN drops, the site runs. Offline-first edge runtime for MQTT and HTTP.">
-</picture>
+<img src="docs/assets/hero.svg" width="100%" alt="Nodra: the WAN drops, the site runs. Offline-first edge runtime for MQTT and HTTP.">
 
 [![CI](https://github.com/zyvorai/nodra/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/nodra/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/zyvorai/nodra?label=release&color=0071e3)](https://github.com/zyvorai/nodra/releases)
