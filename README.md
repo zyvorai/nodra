@@ -63,7 +63,7 @@ Open `http://127.0.0.1:8080` and **Sign in**. Full demo path: [docs/DEMO.md](doc
 
 ## Maturity
 
-A single-control-plane release, not an HA platform (file mode is one replica). A four-hour lab soak passed 2026-09-21; a 24h soak was in progress (not signed until judged). 72h/7d, Nodra-built-in PITR and the rest of the 1.0 gates remain open. Limits: [docs/SCALE.md](docs/SCALE.md) · Upgrade: [docs/UPGRADE.md](docs/UPGRADE.md).
+A single-control-plane release, not an HA platform (file mode is one replica). A four-hour lab soak passed 2026-09-21. A 24h soak was started the same day; no passing result for it is recorded. 72h/7d, Nodra-built-in PITR and the rest of the 1.0 gates remain open. Limits: [docs/SCALE.md](docs/SCALE.md) · Upgrade: [docs/UPGRADE.md](docs/UPGRADE.md).
 
 ## Documentation
 
