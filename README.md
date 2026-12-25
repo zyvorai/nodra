@@ -10,6 +10,8 @@
 
 </div>
 
+**The edge should not stop because the uplink did.**
+
 ![Edge agent at the site, control plane when you can reach it: nodrad, nodra-server, nodractl, nodra-relay-bridge](docs/ux/readme-how-it-works.jpg)
 
 Offline-first edge runtime that runs on a site's own hardware: local MQTT/HTTP ingress, durable store-and-forward, local routes, device twins, edge app reconciliation and a web console. WAN loss is a first-class operating mode.
@@ -52,14 +54,54 @@ Open `http://127.0.0.1:8080` and **Sign in**. Full demo path: [docs/DEMO.md](doc
 
 ## What you get
 
-| Feature | What it does |
-|---|---|
-| **Durable WAL** | Append-only and fsynced, replayed after restart and forwarded when the WAN returns. |
-| **Local routes** | Topic filters, field filters and transforms, executed at the edge. [Guide](docs/guide.md#local-routes) |
-| **Connectors** | MQTT 3.1.1 (QoS 0/1/2) and HTTP ingress; Modbus TCP/RTU, J1939, OPC-UA, serial and NATS; a Connector SDK. |
-| **Backpressure and dead letters** | Cap by bytes and events (`reject`, `drop-oldest`, `drop-newest`); inspect, replay or delete failed deliveries. |
-| **Fleet** | Device twins, site enrollment and revocation, Docker app reconciliation and staged OTA campaigns. |
-| **Console and CLI** | An embedded web console with no CDN, `nodractl`, and Prometheus metrics. |
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Durable WAL**
+
+Append-only and fsynced, replayed after restart and forwarded when the WAN returns.
+
+</td>
+<td width="33%" valign="top">
+
+**Local routes**
+
+Topic filters, field filters and transforms, executed at the edge. [Guide](docs/guide.md#local-routes)
+
+</td>
+<td width="33%" valign="top">
+
+**Connectors**
+
+MQTT 3.1.1 (QoS 0/1/2) and HTTP ingress; Modbus TCP/RTU, J1939, OPC-UA, serial and NATS; a Connector SDK.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Backpressure and dead letters**
+
+Cap by bytes and events (`reject`, `drop-oldest`, `drop-newest`); inspect, replay or delete failed deliveries.
+
+</td>
+<td width="33%" valign="top">
+
+**Fleet**
+
+Device twins, site enrollment and revocation, Docker app reconciliation and staged OTA campaigns.
+
+</td>
+<td width="33%" valign="top">
+
+**Console and CLI**
+
+An embedded web console with no CDN, `nodractl`, and Prometheus metrics.
+
+</td>
+</tr>
+</table>
 
 ## Maturity
 
