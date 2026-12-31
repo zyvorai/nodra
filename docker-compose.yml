@@ -1,3 +1,6 @@
+# The default tokens below are public demo values, so ports are published on
+# loopback only. Before setting NODRA_BIND to expose them, set NODRA_ADMIN_TOKEN,
+# NODRA_ADMIN_PASSWORD, NODRA_ENROLLMENT_TOKEN and NODRA_LOCAL_TOKEN.
 services:
   control-plane:
     build: .
@@ -10,7 +13,7 @@ services:
       NODRA_DATA_DIR: /var/lib/nodra
       NODRA_LISTEN: 0.0.0.0:8080
     ports:
-      - "${NODRA_PORT:-8080}:8080"
+      - "${NODRA_BIND:-127.0.0.1}:${NODRA_PORT:-8080}:8080"
     volumes:
       - control-data:/var/lib/nodra
     healthcheck:
@@ -35,8 +38,8 @@ services:
       NODRA_ENROLLMENT_TOKEN: ${NODRA_ENROLLMENT_TOKEN:-nodra-demo-enroll}
       NODRA_LOCAL_TOKEN: ${NODRA_LOCAL_TOKEN:-nodra-demo-local}
     ports:
-      - "${NODRA_AGENT_PORT:-9091}:9091"
-      - "${NODRA_MQTT_PORT:-1883}:1883"
+      - "${NODRA_BIND:-127.0.0.1}:${NODRA_AGENT_PORT:-9091}:9091"
+      - "${NODRA_BIND:-127.0.0.1}:${NODRA_MQTT_PORT:-1883}:1883"
     volumes:
       - agent-data:/var/lib/nodra
 

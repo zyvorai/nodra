@@ -35,7 +35,8 @@ BASE="$(nodra_resolve_base_url "$ROOT" "$PORT_FROM_CLI" || true)"
   exit 2
 }
 TMP="${TMPDIR:-/tmp}"
-TOKEN="${NODRA_ADMIN_TOKEN:-nodra-lab-admin}"
+TOKEN="${NODRA_ADMIN_TOKEN:-${NODRA_ADMIN_PASSWORD:-}}"
+[ -n "$TOKEN" ] || { echo "Set NODRA_ADMIN_TOKEN to the deployment's admin token" >&2; exit 2; }
 
 pass() { printf '  ✅ %s\n' "$*"; }
 fail() { printf '  ❌ %s\n' "$*" >&2; exit 1; }
@@ -72,7 +73,7 @@ pass "login chapter + Kryton store + Logs tab"
 
 code="$(curl_nodra -sS -o "${TMP}/nodra-login.json" -w '%{http_code}' \
   -H 'Content-Type: application/json' \
-  -d "{\"username\":\"admin\",\"password\":\"${TOKEN}\"}" \
+  -d "{\"username\":\"admin\",\"password\":\"${NODRA_ADMIN_PASSWORD:-$TOKEN}\"}" \
   "${BASE}/api/v1/auth/login")"
 [ "$code" = "200" ] || fail "login HTTP ${code}"
 grep -q '"token"' "${TMP}/nodra-login.json" || fail "login missing token"

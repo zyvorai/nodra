@@ -30,8 +30,8 @@ BASE="$(nodra_resolve_base_url "$ROOT" "$PORT_FROM_CLI" || true)"
 [ -n "$BASE" ] || { echo "Set NODRA_URL or --port / NODRA_PORT after deploy-remote.sh" >&2; exit 2; }
 BASE="${BASE%/}"
 USER_NAME="${NODRA_ADMIN_USER:-admin}"
-PASS="${NODRA_ADMIN_PASSWORD:-${NODRA_ADMIN_TOKEN:-nodra-lab-admin}}"
-ENROLL="${NODRA_ENROLLMENT_TOKEN:-nodra-lab-enroll}"
+PASS="${NODRA_ADMIN_PASSWORD:-${NODRA_ADMIN_TOKEN:?set NODRA_ADMIN_TOKEN or NODRA_ADMIN_PASSWORD}}"
+ENROLL="${NODRA_ENROLLMENT_TOKEN:?set NODRA_ENROLLMENT_TOKEN}"
 
 pass() { printf '  ✅ %s\n' "$*"; }
 fail() { printf '  ❌ %s\n' "$*" >&2; exit 1; }

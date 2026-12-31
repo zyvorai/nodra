@@ -29,8 +29,9 @@
 #   3. PORT from .deploy-last
 #   4. random in 18000–28999
 #
-# Tokens (optional; defaults generated once and reused from remote env):
-#   NODRA_ADMIN_TOKEN, NODRA_ENROLLMENT_TOKEN
+# Credentials (generated on the first deploy, then reused from the remote env
+# file; set a variable to replace the stored value):
+#   NODRA_ADMIN_TOKEN, NODRA_ADMIN_PASSWORD, NODRA_ENROLLMENT_TOKEN
 # ============================================================================
 
 set -euo pipefail
@@ -222,11 +223,24 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 info "Built nodra-server + nodractl"
 
 step "Installing nodra-server on ${HOST}"
-# Reuse existing tokens from remote env when present
-EXISTING_ADMIN="$(_ssh_batch "$SUDO grep -E '^NODRA_ADMIN_TOKEN=' $REMOTE_ENV 2>/dev/null | cut -d= -f2- || true" | tr -d '\r' || true)"
-EXISTING_ENROLL="$(_ssh_batch "$SUDO grep -E '^NODRA_ENROLLMENT_TOKEN=' $REMOTE_ENV 2>/dev/null | cut -d= -f2- || true" | tr -d '\r' || true)"
-ADMIN_TOKEN="${NODRA_ADMIN_TOKEN:-${EXISTING_ADMIN:-nodra-lab-admin}}"
-ENROLL_TOKEN="${NODRA_ENROLLMENT_TOKEN:-${EXISTING_ENROLL:-nodra-lab-enroll}}"
+# Precedence: environment, then the installed env file, then a new random value.
+# An env file that exists but cannot be read aborts the deploy, so a sudo or SSH
+# failure cannot replace the installed credentials.
+EXISTING_FILE="$(_ssh_batch "if [ -e $REMOTE_ENV ]; then $SUDO cat $REMOTE_ENV; fi")" \
+    || error "Cannot read ${REMOTE_ENV} on ${HOST}; not replacing its credentials"
+EXISTING_FILE="$(printf '%s' "$EXISTING_FILE" | tr -d '\r')"
+_existing() { printf '%s\n' "$EXISTING_FILE" | sed -n "s/^$1=//p" | head -n1; }
+EXISTING_ADMIN="$(_existing NODRA_ADMIN_TOKEN)"
+EXISTING_PASSWORD="$(_existing NODRA_ADMIN_PASSWORD)"
+EXISTING_ENROLL="$(_existing NODRA_ENROLLMENT_TOKEN)"
+ADMIN_TOKEN="${NODRA_ADMIN_TOKEN:-${EXISTING_ADMIN:-$(openssl rand -hex 32)}}"
+ENROLL_TOKEN="${NODRA_ENROLLMENT_TOKEN:-${EXISTING_ENROLL:-$(openssl rand -hex 32)}}"
+# The console password follows the admin token unless it was set separately.
+[ "$EXISTING_PASSWORD" = "$EXISTING_ADMIN" ] && EXISTING_PASSWORD=""
+ADMIN_PASSWORD="${NODRA_ADMIN_PASSWORD:-${EXISTING_PASSWORD:-$ADMIN_TOKEN}}"
+if [ "$ADMIN_TOKEN" = "nodra-lab-admin" ] || [ "$ENROLL_TOKEN" = "nodra-lab-enroll" ]; then
+    warn "This install still uses a published default token. Redeploy with NODRA_ADMIN_TOKEN and NODRA_ENROLLMENT_TOKEN set to replace them."
+fi
 # Keep an already-installed TLS listener. Rewriting the env without these
 # lines would turn the lab HTTPS port into plain HTTP. The env file is root-only.
 TLS_LINES="$(_ssh_batch "$SUDO grep -E '^NODRA_TLS_CERT=|^NODRA_TLS_KEY=|^NODRA_CLIENT_CA=' $REMOTE_ENV 2>/dev/null || true" | tr -d '\r' || true)"
@@ -240,7 +254,7 @@ NODRA_LISTEN=0.0.0.0:${NODRA_PORT}
 NODRA_DATA_DIR=${REMOTE_DATA}
 NODRA_ADMIN_TOKEN=${ADMIN_TOKEN}
 NODRA_ADMIN_USER=admin
-NODRA_ADMIN_PASSWORD=${ADMIN_TOKEN}
+NODRA_ADMIN_PASSWORD=${ADMIN_PASSWORD}
 NODRA_ENROLLMENT_TOKEN=${ENROLL_TOKEN}
 ENVEOF
 if [ -n "$TLS_LINES" ]; then
@@ -302,7 +316,7 @@ deploy_ui_checklist "service" "$(_ssh_batch "$SUDO systemctl is-active nodra-ser
 deploy_ui_checklist "health"  "$(_ssh_batch "curl -s ${CURL_TLS[*]} -o /dev/null -w '%{http_code}' ${SCHEME}://127.0.0.1:${NODRA_PORT}/healthz" | tr -d '\r')"
 
 nodra_print_success "$HOST" 0
-info "Admin login: admin / ${ADMIN_TOKEN}"
+info "Admin login: admin / ${ADMIN_PASSWORD}"
 
 if $SKIP_SMOKE; then
     info "Skipped smoke-remote.sh (--skip-smoke)"
@@ -310,5 +324,5 @@ else
     step "Running scripts/smoke-remote.sh against ${BASE_URL}"
     SMOKE_INSECURE=""
     [ "$SCHEME" = "https" ] && SMOKE_INSECURE=1
-    ( cd "$REPO_DIR" && NODRA_URL="$BASE_URL" NODRA_ADMIN_TOKEN="$ADMIN_TOKEN" NODRA_TLS_INSECURE="$SMOKE_INSECURE" ./scripts/smoke-remote.sh )
+    ( cd "$REPO_DIR" && NODRA_URL="$BASE_URL" NODRA_ADMIN_TOKEN="$ADMIN_TOKEN" NODRA_ADMIN_PASSWORD="$ADMIN_PASSWORD" NODRA_TLS_INSECURE="$SMOKE_INSECURE" ./scripts/smoke-remote.sh )
 fi

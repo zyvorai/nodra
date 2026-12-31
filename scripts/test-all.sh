@@ -92,14 +92,24 @@ else
   step "skip deploy — smoke against ${HOST}:${PORT}"
 fi
 
+# deploy-remote.sh generates credentials on the host; read any not set here.
+remote_env() {
+  ssh -o ConnectTimeout=15 "${DEPLOY_USER}@${HOST}" \
+    "$([ "$DEPLOY_USER" = root ] || echo 'sudo -n ')sed -n 's/^$1=//p' /etc/nodra/nodra.env" 2>/dev/null || true
+}
+NODRA_ADMIN_TOKEN="${NODRA_ADMIN_TOKEN:-$(remote_env NODRA_ADMIN_TOKEN)}"
+NODRA_ADMIN_PASSWORD="${NODRA_ADMIN_PASSWORD:-$(remote_env NODRA_ADMIN_PASSWORD)}"
+NODRA_ENROLLMENT_TOKEN="${NODRA_ENROLLMENT_TOKEN:-$(remote_env NODRA_ENROLLMENT_TOKEN)}"
+: "${NODRA_ADMIN_TOKEN:?cannot read it from ${HOST}; export it and re-run}"
+: "${NODRA_ENROLLMENT_TOKEN:?cannot read it from ${HOST}; export it and re-run}"
+export NODRA_ADMIN_TOKEN NODRA_ADMIN_PASSWORD NODRA_ENROLLMENT_TOKEN
+
 BASE="http://${HOST}:${PORT}"
 step "smoke-remote ${BASE}"
 NODRA_URL="$BASE" ./scripts/smoke-remote.sh --port "$PORT"
 pass "smoke-remote"
 
 step "activity + A–Z sim seed (once, 3 sites for speed)"
-export NODRA_ADMIN_TOKEN="${NODRA_ADMIN_TOKEN:-nodra-lab-admin}"
-export NODRA_ENROLLMENT_TOKEN="${NODRA_ENROLLMENT_TOKEN:-nodra-lab-enroll}"
 ./bin/nodra-sim --server "$BASE" --once --sites 3 --state /tmp/nodra-test-all-sim.json
 OV="$(curl -fsS -H "Authorization: Bearer ${NODRA_ADMIN_TOKEN}" "${BASE}/api/v1/overview")"
 echo "$OV" | grep -Eq '"sites":[1-9]' || { echo "overview sites missing: $OV" >&2; exit 1; }
