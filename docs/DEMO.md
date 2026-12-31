@@ -101,7 +101,7 @@ Activity lines appear under **Logs** and the overview live preview via `GET /api
 make test-all PORT=20059 HOST=212.8.248.187
 ```
 
-Default lab smoke credentials: `admin` / `nodra-lab-admin` (token `nodra-lab-admin` unless overridden).
+`deploy-remote.sh` generates the admin and enrollment tokens on the first deploy, stores them in `/etc/nodra/nodra.env` on the host, and reuses them afterwards. Export `NODRA_ADMIN_TOKEN` and `NODRA_ENROLLMENT_TOKEN` before running `smoke-remote.sh` or `demo-client.sh` on their own.
 
 ## Script map
 
