@@ -292,7 +292,7 @@ Besides the classic Ingress, the Helm chart can expose the service through a [Se
 
 ```sh
 # once per cluster: install the Setura controller
-setura gateway install --image ghcr.io/zyvorai/zyvor-setura-gateway:0.7.0 --namespace setura-system | kubectl apply -f -
+setura gateway install --image ghcr.io/zyvorai/zyvor-setura-gateway:0.10.0 --namespace setura-system | kubectl apply -f -
 
 # then switch the chart from Ingress to Gateway (enable one, not both)
 helm upgrade --install nodra charts/nodra --set gateway.enabled=true --set ingress.enabled=false

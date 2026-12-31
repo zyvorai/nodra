@@ -25,7 +25,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: nodra-server
-          image: ghcr.io/zyvorai/nodra:0.2.2
+          image: ghcr.io/zyvorai/nodra:v0.2.6
           imagePullPolicy: IfNotPresent
           env:
             - name: NODRA_DATA_DIR

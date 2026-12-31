@@ -10,7 +10,7 @@ resources:
   - ../../kubernetes/simulation.yaml
 images:
   - name: ghcr.io/zyvorai/nodra
-    newTag: 0.2.2
+    newTag: v0.2.6
 patches:
   - target:
       kind: Deployment
