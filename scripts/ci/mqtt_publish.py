@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 """Publish one QoS 0 MQTT 3.1.1 message. Exits 0 when the broker accepts the TCP write."""
 import socket

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # Logical backup of a Nodra PostgreSQL database. This is a pg_dump, not
 # continuous WAL archiving. Point-in-time recovery is a PostgreSQL operator
