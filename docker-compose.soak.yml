@@ -15,12 +15,17 @@ services:
       - python3
       - -c
       - |
+        import json
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
         class H(BaseHTTPRequestHandler):
             def do_POST(self):
                 n = int(self.headers.get("Content-Length") or 0)
-                if n:
-                    self.rfile.read(n)
+                body = self.rfile.read(n) if n else b""
+                try:
+                    # One line per delivery; soak.sh counts the unique ids.
+                    print("delivered " + str(json.loads(body)["event_id"]), flush=True)
+                except (ValueError, KeyError, TypeError):
+                    pass
                 self.send_response(204)
                 self.end_headers()
             def log_message(self, fmt, *args):
