@@ -260,6 +260,17 @@ FAILURES_START=$(cp_metric nodra_delivery_failures_total)
 CYCLES_RUN=0
 DISK_CYCLES_RUN=0
 
+# delivered_unique prints how many distinct events reached the sink. Unlike the
+# control-plane counter it cannot miss events accepted between the last sample
+# and a restart, and unlike the stored event list (capped at 2000) it does not
+# saturate.
+delivered_unique() {
+  if [ "$LAB_MODE" != "1" ]; then
+    compose logs --no-log-prefix --no-color sink >"$OUTDIR/sink.log" 2>/dev/null || true
+  fi
+  { grep '^delivered ' "$OUTDIR/sink.log" 2>/dev/null || true; } | sort -u | wc -l | tr -d ' '
+}
+
 write_summary() {
   local interrupted="$1"
   local events_end deliveries_end deadletters_end failures_end pending_end
@@ -270,6 +281,8 @@ write_summary() {
   deadletters_end=$(cp_metric nodra_dead_letters)
   failures_end=$(cp_metric nodra_delivery_failures_total)
   pending_end=$(cp_metric nodra_pending_deliveries)
+  local sink_events
+  sink_events=$(delivered_unique)
   local restarts_cp_end restarts_agent_end
   restarts_cp_end=$( [ "$LAB_MODE" != "1" ] && restart_count control-plane || echo 0)
   restarts_agent_end=$( [ "$LAB_MODE" != "1" ] && restart_count edge-agent || echo 0)
@@ -341,7 +354,9 @@ out = {
     "integrity": {
         "http_accepted": http_accepted,
         "mqtt_published": mqtt_published,
-        "events_persisted": max(monotonic(series(samples, "events")), store_gain),
+        # A delivered event was persisted, so each source is a lower bound.
+        "events_persisted": max(monotonic(series(samples, "events")), store_gain, $sink_events),
+        "events_delivered_unique": $sink_events,
         "events_persisted_counter": monotonic(series(samples, "events")),
         "events_persisted_store": store_gain,
         "deliveries_forwarded": monotonic(series(samples, "deliveries")),
@@ -418,15 +433,18 @@ start_lab_sink() {
   local port
   port=$(echo "$SINK_URL" | sed -n 's|.*://[^:]*:\([0-9]*\)/.*|\1|p')
   port=${port:-18081}
-  python3 - "$port" <<'PY' &
-import sys
+  python3 - "$port" >"$OUTDIR/sink.log" <<'PY' &
+import json, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 port = int(sys.argv[1])
 class H(BaseHTTPRequestHandler):
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)
-        if n:
-            self.rfile.read(n)
+        body = self.rfile.read(n) if n else b""
+        try:
+            print("delivered " + str(json.loads(body)["event_id"]), flush=True)
+        except (ValueError, KeyError, TypeError):
+            pass
         self.send_response(204)
         self.end_headers()
     def log_message(self, fmt, *args):
