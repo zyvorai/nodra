@@ -69,9 +69,7 @@ func (a *activityLog) list(limit int) []ActivityEntry {
 	if limit == 0 {
 		return []ActivityEntry{}
 	}
-	out := make([]ActivityEntry, limit)
-	copy(out, a.ring[len(a.ring)-limit:])
-	return out
+	return append([]ActivityEntry{}, a.ring[len(a.ring)-limit:]...)
 }
 
 // note appends to the in-memory Activity/Logs ring (for the live console tail)

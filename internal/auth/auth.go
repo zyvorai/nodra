@@ -4,6 +4,7 @@
 package auth
 
 import (
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -32,8 +33,21 @@ func EqualHash(hash, token string) bool {
 	return subtle.ConstantTimeCompare(a, bSum[:]) == 1
 }
 
+// compareKey is random per process. EqualToken only needs equal-length digests
+// for a constant time comparison; nothing it computes is stored.
+var compareKey = func() []byte {
+	k := make([]byte, 32)
+	if _, err := rand.Read(k); err != nil {
+		panic(err)
+	}
+	return k
+}()
+
 func EqualToken(a, b string) bool {
-	ha := sha256.Sum256([]byte(a))
-	hb := sha256.Sum256([]byte(b))
-	return subtle.ConstantTimeCompare(ha[:], hb[:]) == 1
+	digest := func(s string) []byte {
+		m := hmac.New(sha256.New, compareKey)
+		_, _ = m.Write([]byte(s))
+		return m.Sum(nil)
+	}
+	return hmac.Equal(digest(a), digest(b))
 }

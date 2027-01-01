@@ -112,7 +112,7 @@ func initConfig(args []string) {
 	if err := agent.SaveConfig(*path, cfg); err != nil {
 		panic(err)
 	}
-	b, _ := json.MarshalIndent(cfg, "", "  ")
+	b, _ := json.MarshalIndent(redacted(cfg), "", "  ")
 	fmt.Println(string(b))
 	fmt.Printf("\nCreated %s\n", *path)
 }
